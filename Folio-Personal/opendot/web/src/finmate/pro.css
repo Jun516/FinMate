@@ -1,0 +1,1532 @@
+/* Unified navigation, stock research and the paper account */
+.navMini {
+  display: none;
+}
+.nav {
+  gap: clamp(18px, 2.3vw, 42px);
+}
+.nav em {
+  background: #e77c3e;
+  color: white;
+  border-radius: 18px;
+  position: absolute;
+  font: 600 10px/16px var(--num);
+  min-width: 16px;
+  text-align: center;
+  top: 19%;
+  right: -13px;
+  padding: 0 3px;
+}
+@media (min-width: 741px) {
+  .headin {
+    grid-template-columns: minmax(134px, 1fr) auto minmax(195px, 1fr);
+  }
+}
+@media (min-width: 741px) and (max-width: 1120px) {
+  .headin {
+    gap: 8px;
+    grid-template-columns: auto 1fr auto;
+  }
+  .nav {
+    gap: 1.7vw;
+  }
+  .nav a {
+    font-size: 14px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .brand .mark {
+    width: 30px;
+  }
+  .actions .sep,
+  .actions .person .ic {
+    display: none;
+  }
+}
+@media (min-width: 741px) and (max-width: 920px) {
+  .navMini {
+    display: inline;
+  }
+  .navFull {
+    display: none;
+  }
+  .nav {
+    gap: 2.5vw;
+  }
+  .demo {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .brand {
+    font-size: 22px;
+  }
+  .actions .ic {
+    width: 16px;
+  }
+}
+@media (max-width: 740px) {
+  .nav {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .nav a {
+    font-size: 11px;
+  }
+  .navMini {
+    display: inline;
+  }
+  .navFull {
+    display: none;
+  }
+  .nav em {
+    right: 5%;
+    top: 10%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .answerGrid,
+  .chatCard,
+  .kpanel,
+  .planPrompt,
+  .topicFacts {
+    animation: pop 0.23s ease-out;
+  }
+  @keyframes pop {
+    from {
+      opacity: 0.55;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+.answerGrid[hidden] {
+  display: none;
+}
+.answerGrid .title {
+  letter-spacing: 0;
+  margin: 4px 0 9px;
+  font-size: 16.5px;
+}
+.answerGrid .riskPanel .title {
+  margin-bottom: 20px;
+}
+.answerGrid .whatIf {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.whatIf .riskout {
+  padding-top: 12px;
+}
+.whatIf input {
+  flex-shrink: 0;
+}
+.topicKeys {
+  margin: 14px 0 10px;
+  gap: 24px;
+}
+.topicKeys b {
+  font-size: 17px;
+}
+.topicPlot {
+  height: 177px;
+  overflow: hidden;
+}
+.topicPlot .hint {
+  max-width: 100%;
+}
+.topicFacts,
+.mix,
+.paperPositions {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.topicFacts {
+  background: #f7faf6;
+  font-size: 14px;
+}
+.topicFacts .def {
+  font-size: 14px;
+}
+.topicFacts .def span {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--pine);
+}
+.mixLine {
+  gap: 16px;
+}
+.trackBar {
+  height: 9px;
+  background: #eff2ed;
+  border-radius: 10px;
+  margin: 6px 0 0;
+  overflow: hidden;
+}
+.trackBar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.paperPositions .tickerlogo {
+  height: 30px;
+  width: 30px;
+}
+.paperPositions button:hover {
+  color: var(--mint);
+}
+.blankBook {
+  flex: 1;
+}
+.blankBook > .ic {
+  width: 44px;
+  height: 44px;
+  color: #6c9786;
+}
+.paperPositions .sp.wfull {
+  font-size: 14px;
+  justify-content: space-between;
+}
+.answerGrid .compactK {
+  margin-top: 8px;
+}
+.compactK .ohlc {
+  font-size: 11.8px;
+  gap: 8px;
+}
+.compactK .kplot {
+  height: 185px;
+}
+.thread .answerGrid .sp .title {
+  margin: 0;
+}
+.answerGrid .compactK .ohlc {
+  min-height: 32px;
+}
+.quotes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 7px;
+  gap: 5px;
+  border-radius: 16px;
+}
+.ticker {
+  gap: 12px;
+  min-width: 0;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 11px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+}
+.ticker .num {
+  margin-left: auto;
+  text-align: right;
+}
+.ticker b {
+  font-size: 16px;
+  line-height: 1.4;
+  display: block;
+}
+.ticker small {
+  display: block;
+  margin-top: 1px;
+  color: var(--gray);
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+.ticker .num small {
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.ticker .pos {
+  color: var(--green);
+}
+.ticker .neg {
+  color: var(--red);
+}
+.ticker:hover,
+.roomPick:hover {
+  background: #f6f8f5;
+}
+.ticker.chosen,
+.roomPick.on {
+  background: #eaf5ef;
+  border-color: #b9ddce;
+}
+.mgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 355px;
+  gap: 18px;
+  margin: 18px 0;
+}
+.kpanel,
+.ticket,
+.ledger {
+  padding: 22px 26px;
+}
+.kname {
+  gap: 13px;
+}
+.kname .title {
+  font-size: 22px;
+}
+.kname strong {
+  font-size: 29px;
+  margin-left: 4px;
+}
+.kname b {
+  font-size: 16px;
+}
+.ktools {
+  margin: 16px 0 8px;
+  gap: 16px;
+}
+.ktools > .tabs button {
+  padding: 0 13px;
+}
+.maKey {
+  font: 550 12px var(--num);
+  gap: 5px;
+}
+.maKey i {
+  width: 10px;
+  height: 3px;
+  border-radius: 4px;
+}
+.maKey.off {
+  text-decoration: line-through;
+  color: #8d9a95;
+}
+.ktools .icon {
+  width: 30px;
+}
+.ohlc {
+  display: flex;
+  align-items: center;
+  gap: 5px 14px;
+  min-height: 34px;
+  flex-wrap: wrap;
+  font-size: 12.6px;
+  line-height: 1.5;
+  color: #5d7168;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.ohlc b {
+  font-weight: 580;
+}
+.kplot {
+  height: 374px;
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  margin-top: 5px;
+}
+.kplot svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.kplot:focus-visible {
+  outline: 1px solid #8fc6a4;
+}
+.subIndicator {
+  position: absolute;
+  left: 0;
+  color: var(--gray);
+  font-size: 11.8px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.ticket {
+  justify-content: space-between;
+  gap: 12px;
+}
+.ticket .muted .num,
+.ticket .muted b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.ticket .title {
+  font-size: 19px;
+}
+.ticket .tabs button {
+  padding: 0 15px;
+}
+.side0 .tabs,
+.side1 .tabs,
+.side0 .tabs button,
+.side1 .tabs button {
+  width: 100%;
+}
+.side0 .tabs button,
+.side1 .tabs button {
+  height: 34px;
+  font-size: 15px;
+}
+.side0 .tabs .sel {
+  background: var(--mint);
+  color: white;
+}
+.side1 .tabs .sel,
+.action.sell {
+  background: #ce5c45;
+  color: white;
+}
+.fieldK,
+.quickLots button {
+  background: #fafbf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  color: #586d64;
+}
+.fieldK {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 13px;
+  gap: 6px;
+}
+.fieldK span {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.fieldK input {
+  font: 600 16px var(--num);
+  color: var(--ink);
+  max-width: 124px;
+  text-align: right;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.fieldK input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.fieldK input:disabled {
+  color: var(--gray);
+}
+.fieldK:focus-within {
+  border-color: #80b6a2;
+}
+.quickLots {
+  gap: 7px;
+}
+.quickLots button {
+  background: white;
+  line-height: 27px;
+  font: 500 12px/27px var(--num);
+  flex: 1;
+}
+.quickLots button:hover {
+  background: var(--soft);
+  color: var(--pine);
+}
+.submitK {
+  font-size: 15px;
+  height: 43px;
+}
+.ticket small {
+  font-size: 12px;
+}
+.ticket .neg {
+  color: var(--red);
+}
+.ledgerTop {
+  gap: 14px;
+}
+.accountVals {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 18px 0 20px;
+  gap: 14px;
+}
+.accountVals small,
+.accountVals b {
+  display: block;
+}
+.accountVals small {
+  color: var(--gray);
+  font-size: 13px;
+}
+.accountVals b {
+  font-size: 22px;
+  margin-top: 3px;
+}
+.accountVals > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 26px;
+}
+.bookTable {
+  margin-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.bookTable p {
+  margin: 20px 0 5px;
+  text-align: center;
+  color: var(--gray);
+  font-size: 13px;
+}
+.bookRow {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.bookRow .row {
+  justify-content: flex-start;
+  font-weight: 600;
+}
+.bookRow + .bookRow {
+  border-top: 1px solid var(--line);
+}
+/* Personal channels */
+.channelGrid {
+  display: grid;
+  grid-template-columns: 375px minmax(0, 1fr);
+  gap: 20px;
+}
+.channelPanel {
+  padding: 23px 24px;
+  flex: 1;
+}
+.channelPanel .title {
+  font-size: 18px;
+}
+.providerBox {
+  display: grid;
+  place-items: center;
+  height: 43px;
+  width: 43px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  color: white;
+}
+.provider {
+  width: 66%;
+  height: 66%;
+}
+.providerBox.qq {
+  background: #198de5;
+}
+.providerBox.feishu {
+  background: linear-gradient(130deg, #306ce9 48%, #298adf 49%, #24b7bd 98%);
+}
+.providerBox.wechat {
+  background: #13b764;
+}
+.roomList {
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+}
+.roomPick {
+  padding: 13px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  text-align: left;
+}
+.roomPick b {
+  display: block;
+  font-size: 16px;
+}
+.roomPick small,
+.chatHead small,
+.connectSplash small {
+  display: block;
+  color: var(--gray);
+  font-size: 12.5px;
+  margin-top: 4px;
+}
+.roomPick .ic {
+  color: var(--faint);
+  width: 16px;
+}
+.roomPick .badge {
+  font-size: 12px;
+}
+.route {
+  width: 100%;
+  justify-content: flex-start;
+  font-size: 14.5px;
+  gap: 11px;
+  min-height: 53px;
+  border-bottom: 1px solid #ebeee8;
+}
+.route .ic {
+  color: #51746a;
+  width: 17px;
+}
+.route:first-of-type {
+  margin-top: 8px;
+}
+.toggle {
+  width: 33px;
+  height: 19px;
+  border-radius: 14px;
+  background: #c9d1cc;
+  transition: background-color 0.2s;
+  padding: 3px;
+}
+.toggle:before {
+  content: '';
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px #082f231b;
+  transition: transform 0.2s;
+}
+.route[aria-checked='true'] .toggle {
+  background: var(--mint);
+}
+.route[aria-checked='true'] .toggle:before {
+  transform: translateX(14px);
+}
+.routeNote {
+  margin-top: 19px;
+  font-size: 12.5px;
+  color: var(--gray);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.routeNote .ic {
+  width: 16px;
+  height: 16px;
+  color: var(--mint);
+}
+.channelPanel p {
+  font-size: 14px;
+  color: #5c7268;
+  line-height: 1.9;
+  margin: 24px 0;
+}
+.messenger {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.chatHead,
+.compose {
+  padding: 19px 28px;
+}
+.chatHead {
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+}
+.chatHead h2 {
+  font-size: 18px;
+}
+.chatHead h2 span {
+  font-size: 15px;
+  font-weight: 475;
+  color: #536a60;
+}
+.chatHead .subbtn {
+  height: 36px;
+}
+.chatScroll {
+  height: clamp(434px, 50vh, 600px);
+  flex: auto;
+  overflow: auto;
+  background: linear-gradient(140deg, #f9faf6, #f2f6f1);
+  padding: 18px 5.4% 22px;
+  scrollbar-color: #cad9d1 transparent;
+  scrollbar-width: thin;
+}
+.dividerMsg {
+  text-align: center;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+.sent,
+.chatCard {
+  width: fit-content;
+  font-size: 14.5px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.sent {
+  background: #dcefe4;
+  padding: 9px 16px;
+  color: #144c3f;
+  margin: 14px 0 14px auto;
+  border-radius: 15px 15px 3px 15px;
+  max-width: 78%;
+}
+.inbound {
+  align-items: flex-start;
+}
+.inbound + .inbound {
+  margin-top: 14px;
+}
+.inbound .mark {
+  width: 33px;
+  height: 33px;
+  margin-top: 4px;
+}
+.chatCard {
+  padding: 13px 18px 12px;
+  border-radius: 3px 16px 16px 16px;
+  background: white;
+  border: 1px solid #dbe7df;
+  box-shadow: 0 4px 12px #0e614504;
+  max-width: min(76%, 540px);
+  min-width: min(65%, 350px);
+}
+.chatCard b {
+  font-size: 16px;
+}
+.chatCard p {
+  margin: 5px 0;
+  color: #475f55;
+}
+.chatCard .badge {
+  font-size: 11px;
+  line-height: 21px;
+}
+.chatCard .plain {
+  font-size: 13.5px;
+  margin-top: 2px;
+}
+.compose {
+  border-top: 1px solid var(--line);
+  padding: 17px 25px 20px;
+}
+.chips {
+  gap: 7px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.chips button {
+  font-size: 13px;
+  white-space: nowrap;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: #3d6356;
+  flex-shrink: 0;
+}
+.chips button:hover {
+  background: var(--soft);
+}
+.compose form {
+  padding: 8px 10px 8px 16px;
+  border: 1px solid #c8dbd0;
+  border-radius: 15px;
+  margin-top: 13px;
+  box-shadow: 0 3px 12px #0c4a3d08;
+}
+.compose form:focus-within {
+  border-color: #72ad98;
+}
+.compose input {
+  outline: 0;
+  line-height: 32px;
+}
+.compose .send {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.compose .send .ic {
+  width: 20px;
+}
+.connectSplash {
+  flex: 1;
+  gap: 18px;
+  text-align: center;
+  min-height: 425px;
+  padding: 36px 24px;
+  background: linear-gradient(160deg, #fff, #f6faf6);
+}
+.connectSplash p {
+  font-size: 15px;
+  line-height: 1.85;
+  max-width: 365px;
+  color: var(--gray);
+}
+.connectSplash .row {
+  font-size: 20px;
+  color: #89b4a6;
+}
+.connectSplash .providerBox,
+.connectSplash .mark {
+  width: 55px;
+  height: 55px;
+}
+.connectSplash h2 {
+  font-size: 24px;
+}
+.connectSplash .action {
+  min-width: 200px;
+}
+@media (max-width: 1350px) {
+  .mgrid {
+    grid-template-columns: minmax(0, 1fr) 323px;
+  }
+  .kpanel,
+  .ticket,
+  .ledger {
+    padding: 20px;
+  }
+  .ticker {
+    gap: 8px;
+    padding: 11px;
+  }
+  .ticker b {
+    font-size: 15px;
+  }
+  .ktools {
+    gap: 12px;
+  }
+  .ktools .tabs button {
+    min-width: 40px;
+    padding: 0 9px;
+  }
+  .channelGrid {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+  .roomPick {
+    padding: 11px;
+  }
+  .channelPanel {
+    padding: 20px;
+  }
+  .topicKeys {
+    gap: 14px;
+  }
+  .topicKeys b {
+    font-size: 15px;
+  }
+}
+@media (max-width: 1140px) {
+  .mgrid {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) 295px;
+  }
+  .ticker .tickerlogo {
+    display: none;
+  }
+  .ktools {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ktools > .g12 {
+    order: 3;
+    width: 100%;
+  }
+  .accountVals b {
+    font-size: 18px;
+  }
+  .accountVals > div + div {
+    padding-left: 17px;
+  }
+  .channelGrid {
+    grid-template-columns: 305px minmax(0, 1fr);
+    gap: 13px;
+  }
+  .channelPanel {
+    padding: 18px;
+  }
+  .chatCard {
+    max-width: 88%;
+  }
+  .chatHead,
+  .compose {
+    padding: 16px;
+  }
+  .roomPick .ic {
+    display: none;
+  }
+  .route {
+    gap: 8px;
+  }
+  .channelGrid .providerBox {
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+  }
+  .topicKeys {
+    flex-wrap: wrap;
+    gap: 5px 12px;
+  }
+  .kplot {
+    height: 339px;
+  }
+}
+@media (max-width: 960px) {
+  .channelGrid,
+  .mgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .channelGrid > .stack {
+    display: contents;
+  }
+  .channelGrid .messenger {
+    grid-row: 2;
+  }
+  .roomList {
+    display: flex;
+  }
+  .roomPick {
+    flex: 1;
+    min-width: 0;
+  }
+  .roomPick small {
+    display: none;
+  }
+  .ticker .tickerlogo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ticker {
+    min-width: 173px;
+  }
+  .quotes {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .ktools > .g12 {
+    order: 0;
+    width: auto;
+  }
+  .ticket {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 24px;
+  }
+  .ticket .sp:first-child,
+  .submitK,
+  #ticketNote {
+    grid-column: 1/-1;
+  }
+  .chatScroll {
+    height: 495px;
+  }
+  .mix {
+    min-height: 246px;
+  }
+  .paperPositions {
+    min-height: 190px;
+  }
+  .topicPlot {
+    height: 200px;
+  }
+  .answerGrid .compactK .ohlc {
+    gap: 5px 11px;
+  }
+  .compactK .kplot {
+    height: 210px;
+  }
+  .answerGrid .topicKeys {
+    margin-top: 20px;
+  }
+  .portTitle .smallnote {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .kpanel,
+  .ledger,
+  .ticket,
+  .channelPanel {
+    padding: 15px;
+  }
+  .quotes {
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    scrollbar-width: none;
+  }
+  .ticker {
+    min-width: 146px;
+    padding: 7px;
+    gap: 4px;
+  }
+  .ticker b {
+    font-size: 13px;
+  }
+  .ticker small,
+  .ticker .num small {
+    font-size: 11px;
+  }
+  .ticker .tickerlogo {
+    width: 25px;
+    height: 25px;
+    border-radius: 7px;
+  }
+  .mgrid {
+    margin: 12px 0;
+  }
+  .kname {
+    gap: 7px;
+  }
+  .kname .title {
+    font-size: 18px;
+  }
+  .kname .s14,
+  .kname b {
+    font-size: 12px;
+  }
+  .kname strong {
+    font-size: 22px;
+  }
+  .kname .plain,
+  .ledger .plain,
+  .channels .plain {
+    font-size: 13px;
+  }
+  .ktools {
+    gap: 8px 6px;
+    margin: 13px 0 9px;
+  }
+  .ktools > .g12 {
+    order: 3;
+    width: 100%;
+  }
+  .ktools .tabs button {
+    font-size: 12px;
+    min-width: 31px;
+    padding: 0 7px;
+    height: 23px;
+  }
+  .ktools .icon {
+    width: 24px;
+    height: 24px;
+  }
+  .ktools .ic {
+    width: 16px;
+  }
+  .maKey {
+    font-size: 11px;
+  }
+  .ohlc {
+    gap: 3px 8px;
+    font-size: 11px;
+  }
+  .kplot {
+    height: 317px;
+  }
+  .ticket {
+    display: flex;
+    gap: 13px;
+  }
+  .ticket .sp.s14 {
+    font-size: 13px;
+  }
+  .ledger .title,
+  .ticket .title {
+    font-size: 17px;
+  }
+  .ledgerTop {
+    gap: 6px;
+  }
+  .ledgerTop .badge {
+    display: none;
+  }
+  .ledger .tabs button {
+    font-size: 12px;
+    padding: 0 6px;
+    min-width: 0;
+  }
+  .ledger .sp .plain {
+    font-size: 12px;
+  }
+  .ledger .sp .plain .ic {
+    display: none;
+  }
+  .accountVals {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 6px;
+  }
+  .accountVals b {
+    font-size: 15px;
+  }
+  .accountVals small {
+    font-size: 11px;
+  }
+  .accountVals > div + div {
+    border: none;
+    padding: 0;
+  }
+  .bookRow {
+    grid-template-columns: 1fr 1fr;
+    font-size: 12px;
+  }
+  .bookRow .row {
+    grid-column: span 2;
+  }
+  .bookRow .plain {
+    justify-content: flex-start;
+  }
+  .roomList {
+    gap: 6px;
+    margin-top: 11px;
+  }
+  .roomPick {
+    padding: 10px 4px 8px;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .roomPick .badge {
+    font-size: 10.5px;
+    line-height: 18px;
+    padding: 0 5px;
+  }
+  .roomPick b {
+    font-size: 14px;
+  }
+  .channelGrid .providerBox {
+    width: 32px;
+    height: 32px;
+  }
+  .channelPanel .title {
+    font-size: 16px;
+  }
+  .channelPanel > .sp .badge {
+    font-size: 11px;
+  }
+  .chatHead {
+    padding: 14px;
+    gap: 8px;
+  }
+  .chatHead h2 {
+    font-size: 16px;
+  }
+  .chatHead h2 span {
+    font-size: 13px;
+  }
+  .chatHead small {
+    font-size: 11px;
+  }
+  .chatHead .subbtn {
+    font-size: 12px;
+    height: 31px;
+    padding: 0 8px;
+  }
+  .chatHead .subbtn .ic {
+    display: none;
+  }
+  .chatScroll {
+    padding: 14px 12px;
+    height: 485px;
+  }
+  .sent,
+  .chatCard {
+    font-size: 13px;
+  }
+  .sent {
+    max-width: 90%;
+    padding: 8px 13px;
+    margin: 10px 0 10px auto;
+  }
+  .inbound .mark {
+    width: 24px;
+    height: 24px;
+  }
+  .inbound {
+    gap: 5px;
+  }
+  .chatCard {
+    padding: 10px 12px;
+    max-width: 90%;
+  }
+  .chatCard b {
+    font-size: 14px;
+  }
+  .chatCard p {
+    margin: 4px 0;
+  }
+  .chatCard .plain {
+    font-size: 12px;
+  }
+  .chatCard .badge {
+    font-size: 10px;
+    line-height: 18px;
+    padding: 0 4px;
+  }
+  .compose {
+    padding: 13px;
+  }
+  .chips button {
+    font-size: 12px;
+  }
+  .compose form {
+    margin-top: 10px;
+    padding: 6px 8px 6px 11px;
+  }
+  .compose input {
+    font-size: 14px;
+  }
+  .channelPanel p {
+    margin: 14px 0;
+  }
+  .connectSplash {
+    min-height: 300px;
+    gap: 12px;
+  }
+  .connectSplash h2 {
+    font-size: 20px;
+  }
+  .connectSplash p {
+    font-size: 14px;
+  }
+  .connectSplash small {
+    font-size: 11px;
+  }
+  .whatIf .riskout strong {
+    font-size: 27px;
+  }
+  .answerGrid .title {
+    font-size: 15px;
+  }
+  .answerGrid .tabs button {
+    font-size: 11px;
+    min-width: 32px;
+    padding: 0 6px;
+  }
+  .topicPlot {
+    height: 155px;
+  }
+  .topicKeys .legend {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .topicKeys .legend b {
+    font-size: 14px;
+  }
+  .compactK .kplot {
+    height: 148px;
+  }
+  .threadtools .row {
+    gap: 10px;
+  }
+  .threadtools .plain {
+    font-size: 12px;
+  }
+  .portTitle .linebtn:nth-child(2) {
+    display: none;
+  }
+  .portfolio .portTitle .linebtn:first-child {
+    display: flex;
+  }
+  .portfolio .portTitle .linebtn:first-child .ic {
+    display: none;
+  }
+  .eventline .row {
+    flex-wrap: wrap;
+  }
+  .trading .pageLine .plain {
+    font-size: 12px;
+  }
+  .trading .pageLine .plain .ic {
+    display: none;
+  }
+  .topicFacts .def {
+    padding: 10px 0;
+  }
+  .paperPositions .sp.wfull {
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .kname .s14 {
+    display: none;
+  }
+  .kname {
+    gap: 6px;
+  }
+  .ktools .tabs button {
+    padding: 0 5px;
+  }
+  .ktools {
+    gap: 7px 4px;
+  }
+  .subIndicator {
+    font-size: 10px;
+  }
+  .accountVals {
+    grid-template-columns: 1fr 1fr;
+  }
+  .portTitle .row .action .ic {
+    display: none;
+  }
+  .threadtools .plain .ic:last-child {
+    display: none;
+  }
+  .topicKeys .legend i {
+    width: 10px;
+  }
+  .chatCard .badge {
+    display: none;
+  }
+  .thread .byline button {
+    font-size: 11px;
+  }
+}
+@media (max-width: 365px) {
+  .ktools > .fl {
+    order: 4;
+  }
+  .ktools > .g12 {
+    width: auto;
+  }
+  .ledger .sp .plain {
+    font-size: 11px;
+  }
+  .trading .pageLine .badge,
+  .portTitle .row .linebtn:first-child {
+    display: none !important;
+  }
+  .channelPanel {
+    padding: 12px;
+  }
+  .chatHead .providerBox {
+    display: none;
+  }
+  .pageLine .pageTitle {
+    font-size: 20px;
+  }
+  .chatCard {
+    max-width: 86%;
+  }
+  .kname .plain .ic {
+    display: none;
+  }
+  .ohlc {
+    font-size: 10px;
+  }
+  .compactK .ohlc {
+    font-size: 10px;
+  }
+}
+
+.marketBtns {
+  flex-shrink: 0;
+}
+.alertList {
+  margin-top: 16px;
+  padding: 19px 27px;
+}
+.alertList .title {
+  font-size: 17px;
+}
+.alertList p,
+.alertList small {
+  display: block;
+  font-size: 13px;
+  margin-top: 7px;
+  color: var(--gray);
+}
+.alertList button.wfull {
+  text-align: left;
+  margin-top: 16px;
+  justify-content: flex-start;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.alertList button:hover {
+  color: var(--pine);
+}
+.eventline .row,
+.kname {
+  flex-wrap: wrap;
+}
+.chatCard .sp {
+  gap: 8px;
+}
+.side1 .tabs .sel {
+  color: white;
+}
+.trading .kpanel {
+  min-width: 0;
+}
+.marketBtns .plain {
+  gap: 4px;
+}
+.kplot circle {
+  pointer-events: none;
+}
+.thread .whatIf .title {
+  flex-wrap: wrap;
+}
+@media (max-width: 740px) {
+  .marketBtns {
+    gap: 8px;
+  }
+  .marketBtns .plain {
+    font-size: 12px;
+  }
+  .marketBtns .plain:first-child {
+    font-size: 0;
+    gap: 0;
+  }
+  .marketBtns .plain:first-child .ic {
+    width: 16px;
+    height: 16px;
+  }
+  .alertList {
+    padding: 15px;
+  }
+  .planTitle .plain {
+    display: flex;
+    font-size: 12px;
+  }
+  .planTitle .plain .ic {
+    display: none;
+  }
+  .kname .s14 {
+    display: none;
+  }
+  .kname .title {
+    font-size: 16px;
+  }
+  .kname strong {
+    font-size: 20px;
+  }
+  .compose .chips {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .chips button {
+    font-size: 11.5px;
+    padding: 5px 8px;
+  }
+  .kname .marketBtns .plain:first-child .ic {
+    display: block;
+  }
+  .nav a {
+    min-width: 0;
+  }
+}
+@media (max-width: 390px) {
+  .planTitle > .row > .plain {
+    display: none;
+  }
+  .marketBtns .plain:last-child .ic {
+    display: none;
+  }
+  .kname {
+    gap: 4px;
+  }
+  .kname .title {
+    font-size: 15px;
+  }
+  .kname strong {
+    font-size: 18px;
+  }
+  .kname b {
+    font-size: 11px;
+  }
+}
+
+.paperPositions {
+  justify-content: flex-start;
+  gap: 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.splitNav {
+  padding: 6px 0 4px;
+}
+.cashSplit {
+  display: flex;
+  overflow: hidden;
+  height: 10px;
+  border-radius: 12px;
+  gap: 2px;
+  margin: 8px 0;
+}
+.cashSplit i {
+  display: block;
+}
+.splitNav .row {
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.splitNav small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gray);
+  font-size: 12px;
+}
+.simPos {
+  display: flex;
+  justify-content: flex-start;
+  gap: 14px;
+  text-align: left;
+  font-size: 15px;
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+}
+.simPos .tickerlogo {
+  width: 35px;
+  height: 35px;
+}
+.simPos .miniLine {
+  width: 26%;
+  margin-left: 6%;
+}
+.simPos .push {
+  text-align: right;
+  font-weight: 600;
+}
+.simPos small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.65;
+  font-weight: 450;
+}
+.simPos .muted {
+  font-size: 13px;
+}
+@media (max-width: 740px) {
+  .simPos {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .simPos .miniLine {
+    width: 22%;
+    margin-left: 2%;
+  }
+  .simPos small {
+    font-size: 11px;
+  }
+  .splitNav .row {
+    gap: 6px 10px;
+  }
+  .splitNav small {
+    font-size: 11px;
+  }
+  .simPos .tickerlogo {
+    width: 28px;
+    height: 28px;
+  }
+  .paperPositions {
+    overflow: visible;
+  }
+}
+@media (max-width: 365px) {
+  .simPos .miniLine {
+    display: none;
+  }
+}

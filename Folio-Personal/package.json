@@ -1,0 +1,20 @@
+{
+  "name": "finmate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FinMate — unified personal investment agent",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "setup": "node scripts/local.mjs setup",
+    "build": "node scripts/local.mjs build",
+    "start": "node scripts/local.mjs start",
+    "desktop": "node scripts/local.mjs desktop",
+    "legacy:desktop": "node scripts/local.mjs legacy-desktop",
+    "legacy:inbox": "node scripts/local.mjs legacy-inbox",
+    "inbox": "node scripts/local.mjs inbox",
+    "start:pi": "node scripts/local.mjs start --pi",
+    "desktop:pi": "node scripts/local.mjs desktop --pi",
+    "mcp": "node scripts/local.mjs mcp"
+  }
+}

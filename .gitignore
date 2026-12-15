@@ -1,0 +1,52 @@
+# Only the integrated project and its standalone demo belong in this repo.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/Folio-Personal/
+!/FinMate-Web-Demo/
+
+# Installed dependencies, local state and private configuration
+node_modules/
+.runtime/
+.cache/
+.env
+.env.*
+!.env.example
+*.env
+*.local.json
+*.log
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.pem
+*.p12
+*.pfx
+*.key
+*.keys.json
+*.tsbuildinfo
+**/.pi/auth.json
+**/.pi/models.json
+**/.pi/settings.json
+**/.pi/sessions/
+**/.user-data*/
+**/test-results/
+**/playwright-report/
+**/.vscode/
+**/.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# The demo ships as site/index.html; ZIPs and studio renders are copies.
+/FinMate-Web-Demo/*.zip
+/FinMate-Web-Demo/studio/*.png
+/FinMate-Web-Demo/studio/*.html
+
+# Upstream test captures, logs and screenshot comparisons
+/Folio-Personal/opendot/docs/verification/
+/Folio-Personal/opendot/docs/frontend-redesign/**/*.png
+/Folio-Personal/opendot/docs/frontend-redesign/**/*.jpg
+/Folio-Personal/folio/docs/evidence/

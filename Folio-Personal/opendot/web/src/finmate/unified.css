@@ -1,0 +1,777 @@
+:host {
+  display: block;
+  isolation: isolate;
+  color-scheme: light;
+}
+.fm-ui {
+  overflow-x: clip;
+  min-height: 100%;
+  padding-bottom: 32px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.fm-ui[data-view='ask'] {
+  padding-bottom: 0;
+}
+.fm-ui .art {
+  display: contents;
+}
+.fm-ui .art > svg {
+  display: block;
+}
+.fm-ui button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+.fm-ui .head {
+  z-index: 10;
+  position: sticky;
+  top: 0;
+}
+.fm-ui :focus-visible {
+  outline: 2px solid #24816c;
+  outline-offset: 4px;
+}
+.fm-ui .fmField input:focus-visible,
+.fm-ui .fmField textarea:focus-visible {
+  outline-offset: 1px;
+}
+.watchRail {
+  display: flex;
+  gap: 14px;
+  overflow: auto;
+  margin: 12px 0;
+}
+.watchRail button {
+  flex: 1;
+  min-width: 155px;
+  align-items: flex-start;
+  padding: 12px;
+  flex-direction: column;
+  border-radius: 13px;
+  background: #f8faf6;
+  gap: 7px;
+}
+.watchRail button:hover {
+  background: #ecf4ed;
+}
+.watchRail .num {
+  font-size: 16px;
+}
+.watchRail small {
+  color: #718078;
+  font-size: 12px;
+}
+.fm-ui .thread .answer .selectionList {
+  padding: 20px;
+}
+.fm-ui .thread .answer .topicFacts {
+  padding: 22px;
+}
+.fm-ui .fmModal .statusBand {
+  position: sticky;
+  bottom: 0;
+  margin-top: 8px;
+  border-radius: 9px;
+}
+
+.fm-ui button.comparisonLine {
+  display: grid;
+  grid-template-columns: 40px 1fr 1.5fr 1.5fr 2fr auto;
+  gap: 10px;
+  width: 100%;
+  justify-items: start;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 4px;
+  font-size: 14px;
+  text-align: left;
+}
+.fm-ui .comparisonLine:hover {
+  background: var(--paper);
+}
+@media (max-width: 850px) {
+  .fm-ui button.comparisonLine {
+    grid-template-columns: 32px 1fr 1.7fr;
+    font-size: 12px;
+  }
+  .comparisonLine span:last-of-type {
+    grid-column: span 2;
+  }
+  .comparisonLine > .ic {
+    display: none;
+  }
+}
+.headin > .actions {
+  grid-column: 3;
+}
+.fm-ui .entry {
+  min-height: calc(100dvh - 80px);
+  background-size: cover, cover;
+  display: flex;
+  align-items: center;
+}
+.entry p {
+  margin: 12px 0 26px;
+  max-width: 550px;
+}
+.fm-ui .entry .dayTitle {
+  font-size: clamp(32px, 4vw, 55px);
+}
+.statusBand {
+  text-align: center;
+  background: #ffefda;
+  color: #93462b;
+  padding: 10px;
+}
+.loadingBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #149e81,
+    #e88750,
+    transparent
+  );
+  width: 42%;
+  height: 3px;
+  animation: loadingBar 1.7s infinite;
+}
+@keyframes loadingBar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.blankState {
+  padding: 28px 12px;
+  text-align: center;
+  min-height: 135px;
+  line-height: 1.7;
+  color: #667e74;
+  font-size: 14px;
+}
+.blankState > .ic {
+  width: 33px;
+  height: 33px;
+  color: #83ab9d;
+}
+.dash .blankState {
+  min-height: 220px;
+}
+.noHistory {
+  font-size: 14px;
+  color: var(--gray);
+  margin: 30px 0 10px;
+}
+.fmBar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  border-radius: 12px;
+  background: #e6ede5;
+  margin: 18px 0;
+  overflow: hidden;
+}
+.fm-ui .pageLine,
+.wrap {
+  flex-wrap: wrap;
+}
+.sectionGap {
+  margin-top: 18px;
+}
+.fmTwo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.fmTwo > *,
+.planlayout > *,
+.thread,
+.paperPositions {
+  min-width: 0;
+}
+.fmTwo .riskPanel,
+.statementCard > .block {
+  padding: 26px;
+}
+.fm-ui .allocationList {
+  max-height: 256px;
+  overflow: auto;
+  margin: 14px 0;
+}
+.allocationList button,
+.selectionList button {
+  padding: 8px 0;
+  width: 100%;
+  font-size: 14px;
+}
+.allocationList button:hover,
+.selectionList button:hover {
+  color: var(--pine);
+}
+.fm-ui .allocationList b {
+  min-width: 60px;
+  text-align: right;
+}
+.allocationList .trackBar {
+  margin: 0 7px;
+}
+.selectionList {
+  overflow: auto;
+}
+.tableWrap {
+  overflow: auto;
+  max-height: 485px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+td,
+th {
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+th {
+  color: var(--gray);
+  font-weight: 500;
+}
+.tickerSearch,
+.find,
+.fmField input,
+.fmField select,
+.fmField textarea,
+.fmModal textarea,
+.researchwrap select {
+  border-radius: 10px;
+  background: #fafcf8;
+  padding: 10px 12px;
+  color: var(--ink);
+  border: 1px solid #dbe3db;
+  font-size: 14px;
+}
+.tickerSearch {
+  gap: 5px;
+  padding: 8px 13px;
+  background: white;
+}
+.tickerSearch input {
+  width: 116px;
+}
+.tickerSearch .ic {
+  width: 16px;
+}
+.find {
+  width: 104px;
+}
+.fmField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--gray);
+  min-width: 0;
+  flex: 1;
+}
+.fmModal .fmField input,
+.fmField textarea,
+.fmField select,
+.fmModal textarea {
+  width: 100%;
+  font-family: var(--body);
+  resize: vertical;
+  font-size: 14px;
+}
+.fm-ui .settingCard {
+  margin: 14px 0;
+  padding: 16px;
+  background: #f5f8f3;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.settingCard .title {
+  font-size: 16px;
+}
+.fmModal .s13,
+.fmModal small {
+  color: #687d73;
+}
+.fmModal .dialogHead {
+  gap: 12px;
+}
+.fmModal .scrollbody {
+  font-size: 14px;
+}
+.fmModal .tabs {
+  flex-wrap: wrap;
+}
+.fmModal p,
+.chatCard p,
+.article p,
+.pre,
+.modelText p,
+.answer .subtitle {
+  white-space: pre-line;
+}
+.fmModal input[type='checkbox'] {
+  accent-color: #0a6957;
+}
+.fmModal .errorText {
+  position: sticky;
+  bottom: 0;
+  background: #fff4eb;
+  padding: 10px;
+  border-radius: 9px;
+  color: var(--red);
+}
+.fm-ui .reportHero {
+  border-radius: 22px;
+  background:
+    linear-gradient(
+      90deg,
+      #073f39 2%,
+      #083d35cc 43%,
+      #042b2690 63%,
+      #0a312708 94%
+    ),
+    var(--chip) right center/cover;
+  color: white;
+  padding: 34px 40px;
+}
+.reportHero h1 {
+  font-size: 35px;
+  margin: 18px 0 4px;
+  letter-spacing: -0.8px;
+}
+.reportHero p {
+  color: #d3e1d9;
+  font-size: 14px;
+  max-width: 80%;
+  margin: 5px 0 19px;
+}
+.reportHero .action {
+  color: #063d33;
+  background: #c5f0dd;
+}
+.article p,
+.researchwrap details p,
+.researchwrap .block > p {
+  font-size: 14.5px;
+  line-height: 1.85;
+  margin: 14px 0;
+  color: #4c605a;
+}
+.article h3 {
+  font-size: 18px;
+  margin-top: 24px;
+}
+.researchwrap details {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  margin-top: 10px;
+}
+summary {
+  cursor: pointer;
+}
+.linePlot text,
+.kSvg text {
+  font-size: 11.4px;
+  fill: #748980;
+  letter-spacing: 0;
+}
+.linePlot svg {
+  overflow: visible;
+  cursor: crosshair;
+}
+.linePlot .topicKeys {
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.fmCandles {
+  min-width: 0;
+}
+.kSvg {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.kSvg .kBadge {
+  fill: #fff;
+  font-weight: 600;
+}
+.kpanel > small {
+  display: block;
+  margin: 6px 0;
+}
+.fm-ui .quotes {
+  display: flex;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.quotes .ticker {
+  min-width: 205px;
+  flex: 1;
+}
+.ticker .num {
+  white-space: nowrap;
+}
+.ledger .linePlot {
+  padding: 12px 0;
+}
+.ledger .def {
+  font-size: 14px;
+}
+.fm-ui .ticket {
+  gap: 10px;
+}
+.ticket .fieldK {
+  width: 100%;
+}
+.fm-ui .ticket .title {
+  font-size: 18px;
+}
+.fm-ui .thread {
+  padding-bottom: 12px;
+}
+.threadtop .row:first-child {
+  min-width: 0;
+  max-width: 78%;
+}
+.fm-ui .threadtop button {
+  flex-shrink: 0;
+}
+.recent {
+  height: calc(100dvh - 80px);
+  position: sticky;
+  top: 0;
+  min-height: 460px;
+}
+.recent .historyItems {
+  overflow: auto;
+  min-height: 100px;
+  scrollbar-width: thin;
+  flex: 1;
+}
+.history input {
+  width: 80%;
+}
+.recent .remember {
+  margin-top: 14px;
+  min-height: 140px;
+  overflow: auto;
+  flex-shrink: 1;
+}
+.fm-ui .newIdea {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 48px 0;
+}
+.newIdea .mark {
+  width: 52px;
+  height: 52px;
+}
+.newIdea h1 {
+  margin: 18px 0 5px;
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+.newIdea p {
+  color: var(--gray);
+}
+.ideaGrid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 12px;
+}
+.ideaGrid button {
+  justify-content: space-between;
+  padding: 20px 22px;
+  text-align: left;
+  font-weight: 550;
+  border-radius: 14px;
+}
+.ideaGrid button:hover {
+  background: #eff7f3;
+  border-color: #92c6b1;
+}
+.ideaGrid .ic {
+  color: #567e70;
+}
+.thread .reply {
+  position: sticky;
+  bottom: 12px;
+  background: white;
+  z-index: 2;
+}
+.thread .planPrompt {
+  margin-top: 18px;
+}
+.fm-ui .modelText {
+  background: #f4f8f6;
+  border-radius: 16px;
+  padding: 18px 24px;
+  margin: 17px 0;
+  line-height: 1.8;
+}
+.modelText p {
+  margin-top: 7px;
+}
+.thread .answerGrid .block {
+  height: auto;
+  min-height: 285px;
+}
+.thread .selectionList {
+  max-height: 345px;
+}
+.thread .byline {
+  margin-top: 12px;
+}
+.fm-ui .monitorCard {
+  background: linear-gradient(122deg, #043f37, #0e6353);
+  color: white;
+  padding: 28px;
+  border-radius: 20px;
+}
+.monitorCard p {
+  margin: 16px 0;
+  color: #d3ebdf;
+  font-size: 14px;
+}
+.monitorCard .legend {
+  color: #d8ece4;
+}
+.monitorCard .linePlot text {
+  fill: #cce5d9;
+}
+.monitorCard .title {
+  color: #fff;
+}
+.monitorCard .sp {
+  gap: 10px;
+}
+.monitorCard .linebtn {
+  background: #ffffff10;
+  color: white;
+  border-color: #ffffff40;
+  height: 35px;
+}
+.monitorCard .linebtn:hover {
+  background: #ffffff2b;
+}
+.fmStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0;
+  gap: 12px;
+}
+.fmStats span {
+  font-size: 13px;
+  color: #cee1d9;
+}
+.fmStats b {
+  display: block;
+  font-size: 17px;
+  margin-top: 6px;
+  color: white;
+}
+.eventButton {
+  display: flex;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+  justify-content: space-between;
+  text-align: left;
+  font-size: 14px;
+  gap: 12px;
+}
+.eventButton b {
+  flex-shrink: 0;
+  color: var(--pine);
+}
+.eventButton:hover {
+  background: #f5faf8;
+}
+.fm-ui .guide {
+  margin: auto;
+  max-width: 90%;
+}
+.channelGrid .channelPanel {
+  min-width: 0;
+}
+.messenger .chatHead small {
+  overflow-wrap: anywhere;
+}
+.chatScroll .chatCard {
+  line-height: 1.7;
+}
+.fm-ui .actions .demo {
+  white-space: nowrap;
+}
+.fm-ui .actions {
+  gap: 11px;
+}
+@media (max-width: 1140px) {
+  .fm-ui .recent.raised {
+    display: flex;
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(85%, 330px);
+    height: 100dvh;
+    overflow: auto;
+    box-shadow: 0 0 0 100vw #14363233;
+  }
+  .fm-ui .recent.raised .history {
+    display: flex;
+  }
+  .fm-ui .recent.raised .history button {
+    display: inline-flex;
+  }
+}
+@media (max-width: 960px) {
+  .fmTwo {
+    grid-template-columns: 1fr;
+  }
+  .fm-ui .planlayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fm-ui .answerGrid > .block {
+    min-height: 220px;
+  }
+  .fm-ui .headin {
+    gap: 8px;
+  }
+  .fm-ui .actions {
+    gap: 5px;
+  }
+  .fm-ui .dayTitle {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 740px) {
+  .fm-ui,
+  .fm-ui[data-view='ask'] {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  .fm-ui .entry {
+    align-items: flex-start;
+    padding-top: 40vh;
+  }
+  .entry p {
+    line-height: 1.6;
+  }
+  .fm-ui .dayTitle {
+    font-size: clamp(25px, 7.8vw, 38px);
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fm-ui .pageLine {
+    padding: 14px 0;
+    gap: 9px;
+  }
+  .fm-ui .trading .pageLine {
+    justify-content: space-between;
+  }
+  .fm-ui .trading .pageLine .row.push {
+    margin-left: auto;
+  }
+  .fm-ui .quotes .ticker {
+    min-width: 155px;
+  }
+  .fm-ui .pageLine .tickerSearch {
+    max-width: 140px;
+    padding: 7px 8px;
+  }
+  .tickerSearch input {
+    width: 87px;
+  }
+  .fm-ui .tickerSearch .ic {
+    display: block;
+  }
+  .fm-ui .fmTwo .pad,
+  .statementCard > .block,
+  .fmTwo .riskPanel,
+  .fm-ui .monitorCard,
+  .fm-ui .planlayout .pad {
+    padding: 17px;
+  }
+  .fm-ui .reportHero {
+    padding: 22px 18px;
+  }
+  .reportHero h1 {
+    font-size: 25px;
+  }
+  .fm-ui .thread .reply {
+    bottom: 78px;
+  }
+  .fm-ui .thread .answerGrid > .block {
+    min-height: 220px;
+  }
+  .ideaGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .ideaGrid button {
+    padding: 13px;
+  }
+  .newIdea h1 {
+    font-size: 24px;
+  }
+  .fm-ui .newIdea {
+    padding: 25px 0;
+  }
+  .fm-ui .threadtop .smallcnt {
+    display: flex;
+  }
+  .fm-ui .planlayout {
+    flex-direction: column;
+  }
+  .fm-ui .timing {
+    flex-direction: column;
+  }
+  .fmStats {
+    gap: 6px;
+  }
+  .fmStats b {
+    font-size: 13px;
+  }
+  .monitorCard .title {
+    font-size: 16px;
+  }
+  .monitorCard .linebtn {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .fm-ui .ledger > .sp {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .fm-ui .fmModal .tabs button {
+    padding: 0 8px;
+  }
+  .fm-ui .actions .demo {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .fm-ui .answerGrid .selectionList {
+    max-height: 260px;
+  }
+}

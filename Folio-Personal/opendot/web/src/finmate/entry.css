@@ -1,0 +1,163 @@
+.finmate-entry {
+  --primary: #07584c;
+  --foreground: #12322c;
+  --background: white;
+  --muted-foreground: #526d66;
+  --input: #d6e2d9;
+  --border: #e1e6de;
+  --ring: #147f68;
+  --primary-foreground: white;
+  background-color: #fff9ef;
+  color: #112f2b;
+  color-scheme: light;
+  height: 100dvh;
+  overflow: auto;
+  background-position: center;
+  background-size: cover;
+  font-family: 'Segoe UI', 'Microsoft Yahei', sans-serif;
+}
+.finmate-entry > header {
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6%;
+  background: #fffefa;
+  border-bottom: 1px solid #e1e6de;
+}
+.finmate-entry > header div,
+.finmate-entry > header > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0a463b;
+}
+.finmate-entry > header div {
+  font-size: 28px;
+  letter-spacing: -1.4px;
+  font-weight: 750;
+}
+.finmate-entry > header .mark {
+  width: 38px;
+  height: 38px;
+}
+.finmate-entry > header > span {
+  font-size: 14px;
+}
+.finmate-entry > main {
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(370px, 432px);
+  width: min(82%, 1180px);
+  min-height: calc(100dvh - 78px);
+  align-items: center;
+  gap: 30px;
+  padding: 48px 0;
+}
+.finmate-entry h1 {
+  font-size: clamp(42px, 5vw, 80px);
+  color: #0a463b;
+  font-family: 'Noto Serif SC', 'Songti SC', STSong, serif;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.finmate-entry h1 em {
+  font-style: normal;
+  color: #ed7844;
+}
+.finmate-entry section p {
+  font-size: clamp(15px, 1.4vw, 21px);
+  line-height: 1.9;
+  margin-top: 22px;
+}
+.finmate-entry article {
+  border-radius: 24px;
+  background: #fffffff7;
+  padding: clamp(26px, 3vw, 42px);
+  border: 1px solid #fff;
+  box-shadow: 0 22px 68px #082e2926;
+}
+.finmate-entry article h2 {
+  font-weight: 680;
+  font-size: 26px;
+  letter-spacing: -0.5px;
+}
+.finmate-entry article > p {
+  color: #5c736c;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 8px 0 22px;
+}
+.finmate-entry article input {
+  background: #fafbf8;
+  border: 1px solid #dce5df;
+  border-radius: 10px;
+  min-height: 42px;
+  font-size: 15px;
+  color: #163930;
+}
+.finmate-entry article label {
+  font-size: 14px;
+  font-weight: 500;
+}
+.finmate-entry article .w-full.mt-2,
+.finmate-entry article button[type='submit'],
+.finmate-entry .enterButton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  background: #07584c;
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  min-height: 46px;
+  margin-top: 14px;
+  cursor: pointer;
+}
+.finmate-entry button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.finmate-entry .enterLink {
+  margin: 18px auto 0;
+  display: block;
+  font-size: 14px;
+  color: #07584c;
+  cursor: pointer;
+}
+.finmate-entry [role='alert'] {
+  color: #b03421;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  margin: 14px 0;
+}
+@media (max-width: 850px) {
+  .finmate-entry > main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: min(92%, 435px);
+    justify-content: center;
+    gap: 20px;
+    padding: 30px 0;
+  }
+  .finmate-entry > header {
+    height: 64px;
+  }
+  .finmate-entry h1 {
+    font-size: 32px;
+  }
+  .finmate-entry br {
+    display: none;
+  }
+  .finmate-entry section p {
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .finmate-entry > header div {
+    font-size: 24px;
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "folio-personal-local-tools",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": {
+    "node": "24.x",
+    "bun": "1.3.x"
+  }
+}

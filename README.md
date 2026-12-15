@@ -2,19 +2,25 @@
 
 FinMate 把 Folio 的行情、财报与组合分析接入 OpenDot 的个人目标和消息渠道。你可以从一次持仓对比开始，把想继续观察的变化设成跟踪计划，在收到提醒后查看证据并记录判断。
 
+> 🚀 **在线体验（静态演示）**：<https://finmate.socialqiu.top>
+>
+> 浏览器直接打开，使用内置示例数据，无需安装；刷新后数据重置，请勿输入真实凭据。
+
 ![FinMate 静态演示中的行情与模拟交易页面](FinMate-Web-Demo/images/6-market.png)
 
 ## 选择使用方式
 
 | 想做什么 | 入口 | 数据与运行方式 |
 | --- | --- | --- |
-| 快速体验交互 | [静态演示](FinMate-Web-Demo/README.md) | 浏览器内置示例数据，刷新后重置 |
+| 快速体验交互 | [在线演示](https://finmate.socialqiu.top) · [本地静态版](FinMate-Web-Demo/README.md) | 浏览器内置示例数据，刷新后重置 |
 | 使用自己的持仓和跟踪计划 | [本机工作台](Folio-Personal/README.md) | 本机服务读取已授权的数据源和本地记录 |
 | 了解集成方式 | [架构与数据说明](Folio-Personal/docs/unified.md) | 介绍投研引擎、账号、消息授权和模拟撮合 |
 
 ## 静态演示
 
 下载仓库后，双击 [FinMate-Web-Demo/site/index.html](FinMate-Web-Demo/site/index.html)。可以试着比较苹果和微软的持仓影响、调整假设跌幅，再到行情交易页体验模拟买卖。
+
+也可以直接访问已部署的在线版本：<https://finmate.socialqiu.top>。
 
 在静态托管平台上，将发布目录设为 `FinMate-Web-Demo/site`，构建命令留空。也可以将该目录中的 `index.html` 直接放到站点根目录。页面已内嵌脚本、样式和插画。行情、问答与消息渠道均为演示，勿输入真实凭据。
 

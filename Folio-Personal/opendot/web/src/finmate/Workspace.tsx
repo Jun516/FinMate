@@ -17,6 +17,7 @@ import {
   type Data,
 } from './client';
 import { Lines, Stress } from './Charts';
+import { WealthDashboard } from './WealthDashboard';
 
 export function SymbolPicker() {
   const { symbol, go, page, state, notice } = useMate();
@@ -55,6 +56,7 @@ export function SymbolPicker() {
   );
 }
 export function AssetCurve({ p }: { p: Data }) {
+  const { zen } = useMate();
   const [range, set] = useState(1);
   const series = p.history.filter(
     (v: Data) => Date.now() - v.at < 86400000 * [31, 93, 183, 366][range],
@@ -71,11 +73,12 @@ export function AssetCurve({ p }: { p: Data }) {
       <div className="sp daynum">
         <div>
           <div className="num numhero">
-            {price(p.total)} <small className="muted s13">{p.base}</small>
+            {zen ? '••••' : price(p.total)}{' '}
+            <small className="muted s13">{p.base}</small>
           </div>
           <div className="row s14">
             <span className="muted">今日盈亏</span>
-            <b className={tone(p.today)}>{price(p.today)}</b>
+            <b className={tone(p.today)}>{zen ? '••••' : price(p.today)}</b>
           </div>
         </div>
         <Tabs
@@ -88,7 +91,12 @@ export function AssetCurve({ p }: { p: Data }) {
         <Lines
           height={142}
           series={[
-            { name: '账户总资产', values: series.map((x: Data) => x.total) },
+            {
+              name: zen ? '资产变动率 (%)' : '账户总资产',
+              values: series.map((x: Data) =>
+                zen ? (x.total / series[0].total - 1) * 100 : x.total,
+              ),
+            },
           ]}
           labels={series.map((v: Data) => date(v.at))}
         />
@@ -106,7 +114,7 @@ export function AssetCurve({ p }: { p: Data }) {
               ))}
           </div>
           <small>
-            现金余额　{price(p.cash)} {p.base}
+            现金余额　{zen ? '••••' : price(p.cash)} {p.base}
           </small>
         </div>
       )}
@@ -122,7 +130,7 @@ const palette = [
   '#a3bda9',
 ];
 function Watchlist() {
-  const { state, go, refresh, open } = useMate(),
+  const { state, go, refresh, open, zen } = useMate(),
     symbols: string[] = state.settings.watch.slice(0, 5);
   const { data, error } = useRead(
     'quotes',
@@ -156,7 +164,7 @@ function Watchlist() {
                   <strong>{short(s)}</strong>
                 </div>
                 <div className="row num">
-                  <b>{price(q?.price)}</b>
+                  <b>{zen ? '••••' : price(q?.price)}</b>
                   <span className={tone(q?.move)}>{pct(q?.move)}</span>
                 </div>
                 <small>
@@ -183,7 +191,7 @@ function Watchlist() {
   );
 }
 export function Today() {
-  const { state, go, open, question, busy } = useMate(),
+  const { state, go, open, question, busy, zen } = useMate(),
     { data, error } = useRead('portfolio');
   const now = new Date(),
     h = now.getHours(),
@@ -220,7 +228,11 @@ export function Today() {
             <strong>{state.pending}</strong> 项待复核。
             <br />
             {data?.today != null
-              ? '今日组合盈亏 ' + price(data.today) + ' ' + data.base + '。'
+              ? '今日组合盈亏 ' +
+                (zen ? '••••' : price(data.today)) +
+                ' ' +
+                data.base +
+                '。'
               : snap.preferences.focus || '从一只你关注的股票开始今天的研究。'}
           </div>
           <form
@@ -338,8 +350,9 @@ export function Today() {
   );
 }
 export function Portfolio() {
-  const { go, open, question, refresh, state } = useMate(),
+  const { go, open, question, refresh, state, zen } = useMate(),
     { data: p, error } = useRead('portfolio'),
+    [tab, setTab] = useState(0),
     [filter, set] = useState(''),
     [focus, choose] = useState('');
   const chosen = p?.rows.find((r: Data) => r.symbol === focus) || p?.rows[0];
@@ -347,13 +360,16 @@ export function Portfolio() {
     <div className="limit portfolio">
       <div className="pageLine portTitle">
         <h1 className="pageTitle">我的组合</h1>
-        <small className="smallnote">
-          {p?.name || (state.settings.analysisId ? '手动组合' : '只读账户')} ·{' '}
-          {date(p?.at, true)}
-        </small>
+        <Tabs options={['财富看板', '持仓明细']} value={tab} on={setTab} />
+        {tab === 1 && (
+          <small className="smallnote">
+            {p?.name || (state.settings.analysisId ? '手动组合' : '只读账户')} ·{' '}
+            {date(p?.at, true)}
+          </small>
+        )}
         <div className="row push">
           <Btn kind="linebtn" on={() => open('accounts')}>
-            组合来源
+            管理持仓账户
           </Btn>
           <Btn kind="linebtn" on={() => go('market')}>
             模拟账户
@@ -364,7 +380,9 @@ export function Portfolio() {
           <Btn icon="RefreshCw" title="刷新" on={refresh} />
         </div>
       </div>
-      {!p ? (
+      {tab === 0 ? (
+        <WealthDashboard key={state.ownerId} portfolio={p} issue={error} />
+      ) : !p ? (
         <section className="block pad">
           <Empty>
             {error || '读取持仓中…'}
@@ -457,8 +475,8 @@ export function Portfolio() {
                               {r.symbol}
                             </Btn>
                           </td>
-                          <td>{price(r.quantity)}</td>
-                          <td>{price(r.value)}</td>
+                          <td>{zen ? '••••' : price(r.quantity)}</td>
+                          <td>{zen ? '••••' : price(r.value)}</td>
                           <td>
                             {p.manual ? (
                               <Btn on={() => question(r.symbol + ' 持仓影响')}>

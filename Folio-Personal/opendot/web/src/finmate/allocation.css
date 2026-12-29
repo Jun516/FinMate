@@ -1,0 +1,264 @@
+.fmAlloc {
+  container: fm-allocation / inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.fmAllocGrid {
+  display: grid;
+  grid-template-columns: minmax(310px, 0.44fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.fmAllocGrid > .block {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px;
+  gap: 14px;
+}
+.fmAlloc p {
+  line-height: 1.65;
+}
+.fmAlloc .tabs {
+  background: var(--paper);
+}
+.fmAlloc .tabs button {
+  padding: 0 9px;
+  color: var(--gray);
+}
+.fmAlloc .tabs .sel {
+  background: var(--panel);
+  color: var(--pine);
+}
+.fmAlloc .subbtn {
+  background: var(--soft);
+}
+.fmAllocMix {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+.fmAllocChart {
+  position: relative;
+  width: min(100%, 184px);
+  aspect-ratio: 1;
+  justify-self: center;
+}
+.fmAllocChart .recharts-pie-sector {
+  cursor: pointer;
+}
+.fmAllocCenter {
+  position: absolute;
+  inset: 0 17%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.fmAllocCenter span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fmAllocCenter b {
+  font-size: 23px;
+}
+.fmAllocLegend,
+.fmAllocScroll {
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.fmAllocLegend {
+  max-height: 192px;
+}
+.fmAllocLegend button {
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.fmAllocLegend button b {
+  white-space: nowrap;
+}
+.fmAlloc .isFocused {
+  background: var(--soft);
+}
+.fmAllocLegend button[aria-pressed='true'] {
+  color: var(--pine);
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+.fmAllocLegend button:focus-visible,
+.fmAllocScroll button:focus-visible {
+  outline-offset: -1px;
+}
+.fmAllocTools {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 13px;
+}
+.fmAllocTools span {
+  margin-right: auto;
+  font-weight: 600;
+}
+.fmAllocTools button {
+  min-height: 26px;
+  font-size: inherit;
+}
+.fmAllocScroll {
+  max-height: 390px;
+}
+.fmAllocScroll table {
+  font-size: 13px;
+}
+.fmAllocScroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+.fmAllocScroll td,
+.fmAllocScroll th:not(:first-child) {
+  text-align: right;
+}
+.fmAllocScroll tbody th {
+  color: var(--ink);
+}
+.fmAllocScroll small {
+  display: block;
+  margin-top: 2px;
+  color: var(--gray);
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.fmAllocScroll tbody th small {
+  margin-left: 15px;
+  max-width: 12em;
+}
+.fmAllocScroll button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.fmAllocField {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px;
+  gap: 3px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 7px;
+  color: var(--gray);
+}
+.fmAllocField:focus-within {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 2px var(--soft);
+}
+.fmAllocField:has([aria-invalid='true']) {
+  border-color: var(--red);
+}
+.fmAllocField input {
+  text-align: right;
+  color: var(--ink);
+  width: 6ch;
+  outline: none;
+}
+.fmAllocDrift {
+  display: inline-block;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--orange) 18%, var(--panel));
+  padding: 3px 5px;
+  font-weight: 650;
+}
+.fmAllocPlan > p:last-child {
+  margin-top: auto;
+}
+@container fm-allocation (max-width: 980px) {
+  .fmAllocGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fmAllocMix {
+    grid-template-columns: 40% minmax(0, 1fr);
+  }
+}
+@container fm-allocation (max-width: 650px) {
+  .fmAllocGrid > .block {
+    padding: 18px 14px;
+  }
+  .fmAllocChart {
+    width: min(100%, 154px);
+  }
+  .fmAllocCenter b {
+    font-size: 18px;
+  }
+  .fmAllocLegend button {
+    font-size: 13px;
+  }
+  .fmAllocScroll table,
+  .fmAllocScroll tbody {
+    display: block;
+  }
+  .fmAllocScroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .fmAllocScroll tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(70px, 1fr) minmax(
+        0,
+        1fr
+      ) minmax(0, 1.45fr);
+    align-items: center;
+    padding: 12px 3px;
+    gap: 9px 4px;
+    border-top: 1px solid var(--line);
+  }
+  .fmAllocScroll tbody th,
+  .fmAllocScroll td {
+    padding: 0;
+    border: none;
+    font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .fmAllocScroll tbody th,
+  .fmAllocScroll td:nth-child(2) {
+    grid-column: span 2;
+    font-size: 14px;
+  }
+  .fmAllocScroll td:nth-child(3) {
+    text-align: left;
+  }
+  .fmAllocScroll td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    color: var(--gray);
+    margin-bottom: 4px;
+  }
+  .fmAllocField {
+    padding: 5px 3px;
+  }
+}
+@container fm-allocation (max-width: 365px) {
+  .fmAllocMix {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fmAllocScroll tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .fmAllocScroll tbody th,
+  .fmAllocScroll td:nth-child(2) {
+    grid-column: auto;
+  }
+  .fmAllocScroll td:nth-child(5) {
+    text-align: left;
+  }
+}

@@ -1,0 +1,159 @@
+/* Lightweight Charts lays out its canvases inside a table. Keep FinMate's data-table styles out. */
+.fm-plot-canvas table,
+.fm-plot-canvas td,
+.fm-plot-canvas tr {
+  padding: 0;
+  border: 0;
+  border-spacing: 0;
+  line-height: 0;
+  background: transparent;
+}
+.fm-plot,
+.fm-plot-canvas {
+  min-width: 0;
+  width: 100%;
+}
+.fm-plot-canvas {
+  height: clamp(338px, 39vh, 450px);
+  margin: 8px 0;
+  position: relative;
+  overflow: hidden;
+}
+.fm-plot-mini .fm-plot-canvas {
+  height: 185px;
+}
+.fm-plot-note,
+.fm-plot-tools,
+.fm-plot-readout,
+.fm-plot-keys,
+.fm-plot footer {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--gray);
+}
+.fm-plot-note {
+  padding: 9px 12px;
+  margin-top: 10px;
+  background: var(--soft);
+  border-radius: 9px;
+  gap: 4px 9px;
+}
+.fm-plot-note b,
+.fm-plot-note button {
+  color: var(--pine);
+}
+.fm-plot-note button,
+.fm-plot footer button {
+  color: var(--pine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fm-plot-note button {
+  margin-left: auto;
+}
+.fm-plot-tools {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding: 14px 0 9px;
+  gap: 9px;
+}
+.fm-plot-tools .row {
+  gap: 4px;
+}
+.fm-plot-tools .icon {
+  width: 32px;
+  color: var(--gray);
+}
+.fm-plot-tools select {
+  color: var(--ink);
+  background: var(--panel);
+  padding: 5px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.fm-plot-tools select:focus-visible {
+  outline: 2px solid var(--mint);
+}
+.fm-plot .tabs {
+  background: var(--paper);
+}
+.fm-plot .tabs button {
+  padding: 0 9px;
+  min-width: 36px;
+  font-size: 12px;
+  color: var(--gray);
+}
+.fm-plot .tabs .sel {
+  color: var(--pine);
+  background: var(--panel);
+}
+.fm-plot-readout {
+  font-size: 13px;
+  min-height: 30px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.fm-plot-readout b:not(.pos, .neg),
+.fm-plot-readout time {
+  color: var(--ink);
+}
+.fm-plot-readout span,
+.fm-plot-keys button {
+  white-space: nowrap;
+}
+.fm-plot-keys {
+  font-family: var(--num);
+  font-variant-numeric: tabular-nums;
+  min-height: 35px;
+}
+.fm-plot-keys button[aria-pressed] {
+  height: 30px;
+  color: var(--ink);
+  gap: 5px;
+}
+.fm-plot-keys button[aria-pressed='false'] {
+  color: var(--gray);
+  text-decoration: line-through;
+}
+.fm-plot-keys i {
+  height: 3px;
+  width: 12px;
+  border-radius: 4px;
+}
+.fm-plot-keys button[aria-pressed='false'] i {
+  opacity: 0.4;
+}
+.fm-plot footer {
+  font-size: 11px;
+  padding-top: 3px;
+}
+.fm-plot footer a {
+  margin-left: auto;
+}
+.fm-plot footer a:hover {
+  color: var(--pine);
+  text-decoration: underline;
+}
+@media (max-width: 740px) {
+  .fm-plot-canvas {
+    height: 305px;
+  }
+  .fm-plot-readout,
+  .fm-plot-keys,
+  .fm-plot-tools {
+    font-size: 12px;
+    gap: 3px 8px;
+  }
+  .fm-plot-tools .tabs button {
+    min-width: 31px;
+    padding: 0 6px;
+  }
+  .fm-plot-tools select {
+    padding: 2px;
+  }
+}

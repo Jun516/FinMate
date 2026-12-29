@@ -352,6 +352,8 @@ export function useRead(
 }
 export type Mate = {
   state: Data;
+  zen: boolean;
+  dark: boolean;
   epoch: number;
   page: View;
   symbol: string;

@@ -216,6 +216,7 @@ export async function portfolio(owner: string) {
     byCode.set(s, {
       symbol: s,
       name: h.name,
+      sector: h.sector || h.industry,
       value: v,
       weight: total > 0 && v != null ? (100 * v) / total : null,
       quantity:

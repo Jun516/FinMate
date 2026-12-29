@@ -1,0 +1,222 @@
+/* FinMate lives in a shadow root. Mirror the application's resolved theme here,
+   including the surfaces inherited from the original standalone pages. */
+.fm-ui .fmZen[aria-pressed='true'] {
+  color: var(--pine);
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+.fm-ui .headin > .actions {
+  justify-self: end;
+  gap: 7px;
+}
+@media (min-width: 741px) {
+  .fm-ui .headin {
+    grid-template-columns: auto 1fr auto;
+    column-gap: 14px;
+  }
+}
+@media (min-width: 741px) and (max-width: 1230px), (max-width: 530px) {
+  .fm-ui .actions .demo,
+  .fm-ui .actions .sep,
+  .fm-ui .person .ic {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .fm-ui .headin > .actions {
+    gap: 4px;
+  }
+}
+@media (max-width: 360px) {
+  .fm-ui .brand {
+    font-size: 20px;
+  }
+  .fm-ui .actions .icon {
+    width: 25px;
+  }
+}
+.fm-ui[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e4eee9;
+  --pine: #81dec2;
+  --mint: #50be9e;
+  --green: #5cd6ac;
+  --red: #ff907d;
+  --orange: #ffad70;
+  --soft: #213d35;
+  --sand: #3c3024;
+  --line: #2f463e;
+  --gray: #a8beb4;
+  --faint: #8ba79c;
+  --paper: #101d19;
+  --panel: #182b25;
+  --shadow: 0 4px 14px #06170d1a;
+  background: var(--paper);
+  color: var(--ink);
+}
+.fm-ui[data-theme='dark']
+  :is(
+    .head,
+    .nav,
+    .paper,
+    .linebtn,
+    .tabs .sel,
+    .thread .reply,
+    .askbar,
+    .recent,
+    .pills button,
+    .update,
+    .measures,
+    .chatCard,
+    .watchRail button,
+    .tickerSearch,
+    .quickLots button,
+    .choice,
+    dialog,
+    .fmModal
+  ) {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.fm-ui[data-theme='dark']
+  :is(
+    .brand,
+    .dayTitle,
+    .researchHero h1,
+    .nav a[aria-current],
+    .nav a:hover,
+    .tabs button.sel,
+    .tabs button:hover,
+    .icon:hover,
+    .plain:hover,
+    .answer .subtitle b
+  ) {
+  color: var(--pine);
+}
+.fm-ui[data-theme='dark'] .nav a[aria-current]::after {
+  background: var(--mint);
+}
+.fm-ui[data-theme='dark']
+  :is(
+    .nav a:not([aria-current]):not(:hover),
+    .icon:not(:hover),
+    .tabs button:not(.sel),
+    .demo,
+    .legend,
+    .def span,
+    .pctrow,
+    .todayDate,
+    .lead,
+    .byline button,
+    .answer .subtitle,
+    .planPrompt p,
+    .remember p,
+    .chatCard p,
+    .discussion,
+    .article p,
+    .researchwrap details p,
+    .researchwrap .block > p,
+    .channelPanel p,
+    .watchRail small,
+    dialog p,
+    .fmModal .s13,
+    .fmModal small,
+    .blankState
+  ) {
+  color: var(--gray);
+}
+.fm-ui[data-theme='dark']
+  :is(
+    .heroBand,
+    .researchHero,
+    .tour,
+    .chatScroll,
+    .connectSplash,
+    .riskPanel,
+    .remember,
+    .modelText,
+    .topicFacts,
+    .settingCard,
+    .planPrompt
+  ) {
+  background: linear-gradient(125deg, var(--soft), var(--panel));
+  border-color: var(--line);
+}
+.fm-ui[data-theme='dark'] .heroBand::before {
+  background: none;
+}
+.fm-ui[data-theme='dark']
+  :is(
+    .tabs,
+    .demo,
+    .find,
+    .fieldK,
+    .trackBar,
+    .prop,
+    .badge.gray,
+    .fmField input,
+    .fmField textarea,
+    .fmField select,
+    .fmModal textarea,
+    dialog input:not([type='range']),
+    dialog select,
+    .researchwrap select,
+    option
+  ) {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.fm-ui[data-theme='dark']
+  :is(
+    .subbtn,
+    .badge:not(.gray),
+    .linebtn:hover,
+    .ticker.chosen,
+    .ticker:hover,
+    .roomPick.on,
+    .fact,
+    .qbubble,
+    .tile,
+    .discussion.on,
+    .discussion:hover,
+    .noteLine,
+    .memline,
+    .sent,
+    .eventButton:hover,
+    .choice:hover,
+    .portRow:hover,
+    .ideaGrid button:hover,
+    .watchRail button:hover,
+    .task.is,
+    .task:hover
+  ) {
+  background: var(--soft);
+  color: var(--pine);
+  border-color: var(--line);
+}
+.fm-ui[data-theme='dark'] :is(.action, .send, .side0 .tabs .sel) {
+  background: #087158;
+  color: white;
+}
+.fm-ui[data-theme='dark'] :is(.action, .send):hover {
+  background: #088569;
+}
+.fm-ui[data-theme='dark'] :is(.action.sell, .side1 .tabs .sel) {
+  background: #ab493a;
+  color: white;
+}
+.fm-ui[data-theme='dark'] :is(.statusBand, .badge.warm, .fmModal .errorText) {
+  color: var(--orange);
+  background: var(--sand);
+}
+.fm-ui[data-theme='dark'] :is(.tickerlogo, .tickerlogo .pine) {
+  color: #155b4c;
+}
+.fm-ui[data-theme='dark'] .fmZen[aria-pressed='true'] {
+  color: var(--pine);
+}
+.fm-ui[data-theme='dark'] .fmModal::backdrop {
+  background: #04100ec2;
+}

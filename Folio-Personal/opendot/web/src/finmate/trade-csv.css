@@ -1,0 +1,118 @@
+.tradeCsvTools,
+.tradeCsvSummary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tradeCsvTools button {
+  padding: 0 12px;
+  height: 36px;
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.tradeCsvTools button:hover:not(:disabled) {
+  color: var(--pine);
+  background: var(--soft);
+  border-color: var(--pine);
+}
+.fm-ui dialog.tradeCsvDialog {
+  padding: 0;
+  max-width: 94vw;
+  max-height: 90dvh;
+  color: var(--ink);
+  background: var(--panel);
+  text-align: left;
+  font: 14px/1.6 var(--body);
+  white-space: normal;
+}
+.fm-ui dialog.tradeCsvDialog.reviewing {
+  width: 1020px;
+}
+.tradeCsvBody {
+  padding: clamp(16px, 3vw, 28px);
+}
+.tradeCsvDialog .icon,
+.tradeCsvHelp {
+  color: var(--gray);
+}
+.tradeCsvHelp {
+  font-size: 13px;
+}
+.tradeCsvHelp .sp {
+  flex-wrap: wrap;
+}
+.tradeCsvPicker {
+  padding: 24px 12px;
+  background: var(--soft);
+  border: 1px dashed var(--mint);
+  border-radius: 14px;
+  color: var(--pine);
+  flex-wrap: wrap;
+}
+.tradeCsvPicker:hover {
+  border-style: solid;
+}
+.reviewing .tradeCsvPicker {
+  padding: 10px;
+}
+.tradeCsvSummary {
+  gap: 8px 18px;
+  font-variant-numeric: tabular-nums;
+}
+.tradeCsvSummary strong {
+  color: var(--pine);
+}
+.tradeCsvSummary button,
+.tradeCsvError {
+  color: var(--red);
+}
+.tradeCsvSummary button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tradeCsvScroll {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: auto;
+  max-height: 40vh;
+  overscroll-behavior: contain;
+}
+.tradeCsvScroll table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font: 13px/1.5 var(--num);
+  font-variant-numeric: tabular-nums;
+}
+.tradeCsvScroll th,
+.tradeCsvScroll td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.tradeCsvScroll th,
+.tradeCsvDuplicate {
+  color: var(--gray);
+  font-weight: 500;
+}
+.tradeCsvScroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+.tradeCsvScroll td:last-child {
+  white-space: pre-wrap;
+  min-width: 80px;
+  max-width: 230px;
+  overflow-wrap: anywhere;
+}
+.tradeCsvFooter {
+  justify-content: flex-end;
+  gap: 18px;
+}

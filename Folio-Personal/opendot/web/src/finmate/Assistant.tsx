@@ -60,7 +60,7 @@ function ModelAnswer({ model }: { model: Data }) {
   );
 }
 function Answer({ turn: t, id }: { turn: Data; id: string }) {
-  const { go, open, run, notice } = useMate();
+  const { go, open, run, notice, zen } = useMate();
   const [drop, set] = useState(t.drop),
     [evidence, show] = useState(false);
   const s = t.symbols[0],
@@ -80,16 +80,16 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
   const summary = t.summary + effect;
   return (
     <>
-      <div className="qbubble">{t.text}</div>
+      <div className="qbubble">{zen ? '提问内容已隐藏' : t.text}</div>
       <div className="byline fl">
         <Art name="mark" />
         <strong>FinMate</strong>
         <div className="sep" />
-        <Btn icon="Check" on={() => show(!evidence)}>
+        <Btn icon="Check" disabled={zen} on={() => show(!evidence)}>
           依据与记忆 · {date(t.at, true)} <I name="ChevronDown" />
         </Btn>
       </div>
-      {evidence && (
+      {evidence && !zen && (
         <div className="noteLine s13">
           <p>使用提问时的数据快照 · {t.source === 'web' ? '网页' : t.source}</p>
           {t.evidence.map((v: Data, i: number) => (
@@ -114,7 +114,9 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
       )}
       <div className="answer">
         <h2>{t.title}</h2>
-        <div className="subtitle">{summary}</div>
+        <div className="subtitle">
+          {zen ? 'Zen 模式已隐藏文字摘要。' + effect : summary}
+        </div>
         {card && t.weight == null && t.kind !== 'statement' && (
           <div className="row wrap sectionGap">
             <Btn kind="subbtn" icon="Wallet" on={() => open('accounts')}>
@@ -234,7 +236,7 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
               >
                 <Logo s={q.symbol} />
                 {q.symbol}
-                <b>{price(q.price)}</b>
+                <b>{zen ? '••••' : price(q.price)}</b>
                 <span className={tone(q.move)}>{pct(q.move)}</span>
                 <small>{date(q.at, true)}</small>
                 <I name="ChevronRight" />
@@ -257,8 +259,10 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
                 >
                   <Logo s={r.symbol} />
                   {r.symbol}
-                  <span>{r.qty} 股</span>
-                  <b className={tone(r.pnl)}>{price(r.pnl)} USD</b>
+                  <span>{zen ? '••••' : r.qty} 股</span>
+                  <b className={tone(r.pnl)}>
+                    {zen ? '••••' : price(r.pnl)} USD
+                  </b>
                 </button>
               ))}
               {!t.paper.positions.length && <Empty>当前空仓</Empty>}
@@ -274,7 +278,7 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
                 <div className="def" key={k}>
                   {k}
                   <span>
-                    {price(v)}
+                    {zen && k !== '累计收益率' ? '••••' : price(v)}
                     {k === '累计收益率' ? '%' : ' USD'}
                   </span>
                 </div>
@@ -282,7 +286,7 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
             </section>
           </div>
         )}
-        {t.model && <ModelAnswer model={{ ...t.model, thread: id }} />}
+        {t.model && !zen && <ModelAnswer model={{ ...t.model, thread: id }} />}
         <div className="planPrompt fl">
           <span className="tile">
             <I name={t.draft ? 'BellRing' : 'Activity'} />
@@ -371,7 +375,8 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
           <Btn
             kind="icon"
             icon="FileText"
-            title="复制分析"
+            disabled={zen}
+            title={zen ? '请先关闭 Zen 模式再复制原文' : '复制分析'}
             on={() => {
               void navigator.clipboard.writeText(summary).then(
                 () => notice('已复制'),
@@ -381,6 +386,7 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
           />
           <Btn
             icon="Brain"
+            disabled={zen}
             on={() => open('memory', { body: summary, symbol: s })}
           >
             存入记忆
@@ -389,6 +395,7 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
         <div className="row">
           <Btn
             icon="Send"
+            disabled={zen}
             on={() => open('share', { id, turnId: t.id, summary })}
           >
             发到私聊
@@ -400,7 +407,7 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
   );
 }
 export function Assistant() {
-  const { state, open, question, busy, go } = useMate();
+  const { state, open, question, busy, go, zen } = useMate();
   const [input, set] = useState(''),
     [model, setModel] = useState(false),
     [search, filter] = useState(''),
@@ -469,7 +476,7 @@ export function Assistant() {
             >
               <span className="cut">
                 {v.pinned ? '★ ' : ''}
-                {v.title}
+                {zen ? '已隐藏的对话' : v.title}
               </span>
             </Btn>
           ))}
@@ -510,7 +517,11 @@ export function Assistant() {
               icon="PanelLeft"
               title="查看历史"
             />
-            <span className="cut">{current?.title || '新的投资研究'}</span>
+            <span className="cut">
+              {zen && current
+                ? '已隐藏的对话'
+                : current?.title || '新的投资研究'}
+            </span>
           </h1>
           <div className="row">
             <Btn icon="Plus" on={() => start()} title="新对话" />

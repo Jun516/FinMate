@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth';
+import { useTheme } from '../hooks/useTheme';
+import { Sun, Moon } from 'lucide-react';
 import {
   Art,
   Btn,
@@ -19,6 +21,11 @@ import { Channels, Plans, Modals } from './Personal';
 import original from './styles.css?inline';
 import pro from './pro.css?inline';
 import appStyles from './unified.css?inline';
+import marketStyles from './market-chart.css?inline';
+import wealthStyles from './wealth.css?inline';
+import themeStyles from './theme.css?inline';
+import allocationStyles from './allocation.css?inline';
+import csvStyles from './trade-csv.css?inline';
 import alps from './alps.png';
 import chip from './silicon.png';
 
@@ -31,7 +38,14 @@ const css =
   '");--chip:url("' +
   chip +
   '")}' +
-  appStyles;
+  [
+    appStyles,
+    themeStyles,
+    marketStyles,
+    allocationStyles,
+    csvStyles,
+    wealthStyles,
+  ].join('\n');
 const views = {
   today: Today,
   ask: Assistant,
@@ -42,6 +56,15 @@ const views = {
   channels: Channels,
 };
 export default function FinMatePage() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === 'dark';
+  const [zen, setZen] = useState(() => {
+    try {
+      return localStorage.getItem('finmate.zen') === '1';
+    } catch {
+      return false;
+    }
+  });
   const { user, logout } = useAuthStore(),
     host = useRef<HTMLDivElement>(null),
     [shadow, setShadow] = useState<ShadowRoot>();
@@ -120,6 +143,10 @@ export default function FinMatePage() {
   }, [page]);
   const close = () => setDialog(null),
     open = (name: string, params: Data = {}) => {
+      if (zen && ['accounts', 'confirmTrade'].includes(name)) {
+        notice('请先关闭 Zen 隐私模式，再核对账户和金额');
+        return;
+      }
       if (name === 'showReplay') {
         setReplay(true);
         return;
@@ -188,13 +215,26 @@ export default function FinMatePage() {
   return (
     <div
       ref={host}
-      style={{ height: '100dvh', overflowY: 'auto', colorScheme: 'light' }}
+      style={{
+        height: '100dvh',
+        overflowY: 'auto',
+        colorScheme: resolvedTheme,
+      }}
     >
       {shadow &&
         createPortal(
           <Context.Provider
             value={{
-              state: { ...state, uid, order, toast, showReplay },
+              state: {
+                ...state,
+                uid,
+                ownerId: user?.id,
+                order,
+                toast,
+                showReplay,
+              },
+              dark,
+              zen,
               epoch,
               page,
               symbol,
@@ -210,7 +250,12 @@ export default function FinMatePage() {
             }}
           >
             <style>{css}</style>
-            <div className="fm-ui" data-view={page}>
+            <div
+              className="fm-ui"
+              data-view={page}
+              data-theme={resolvedTheme}
+              data-zen={zen}
+            >
               <header className="head">
                 <div className="headin">
                   <button className="brand" onClick={() => go('today')}>
@@ -240,6 +285,38 @@ export default function FinMatePage() {
                     </nav>
                   )}
                   <div className="fl actions">
+                    <button
+                      type="button"
+                      className="icon fmZen"
+                      aria-pressed={zen}
+                      aria-label="Zen 隐私模式"
+                      title={
+                        zen ? '关闭 Zen · 显示金额' : '开启 Zen · 隐藏金额'
+                      }
+                      onClick={() => {
+                        setZen(!zen);
+                        if (!zen) close();
+                        try {
+                          localStorage.setItem('finmate.zen', zen ? '0' : '1');
+                        } catch {
+                          /* Keep the in-memory toggle in private browsing. */
+                        }
+                        notice(
+                          zen ? '金额已显示' : 'Zen 已开启 · 账户金额已隐藏',
+                        );
+                      }}
+                    >
+                      <I name={zen ? 'EyeOff' : 'Eye'} />
+                    </button>
+                    <button
+                      className="icon"
+                      type="button"
+                      title={dark ? '切换浅色' : '切换深色'}
+                      aria-label={dark ? '切换浅色' : '切换深色'}
+                      onClick={() => setTheme(dark ? 'light' : 'dark')}
+                    >
+                      {dark ? <Sun className="ic" /> : <Moon className="ic" />}
+                    </button>
                     <button
                       className="demo xs"
                       onClick={() => can && open('settings')}

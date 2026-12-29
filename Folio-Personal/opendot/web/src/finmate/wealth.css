@@ -1,0 +1,209 @@
+.wmBoard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding-bottom: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.wmPanel {
+  padding: 0 2px;
+}
+.wmFlex,
+.wmSelect,
+.wmLegend,
+.wmLegend span,
+.wmFoot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.wmFlex .tradeCsvTools,
+.wmFlex > .tabs {
+  margin-left: auto;
+}
+.wmBoard .wmSelect {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 36px;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  color: var(--gray);
+  font-size: 13px;
+}
+.wmBoard .wmSelect select {
+  min-height: 34px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 560;
+  background: var(--panel);
+  cursor: pointer;
+  padding: 0 5px;
+  border: 0;
+}
+.wmBoard .wmSource,
+.wmBoard .wmSource select {
+  color: var(--pine);
+  font-size: 15px;
+  font-weight: 650;
+}
+.wmNote,
+.wmFoot {
+  line-height: 1.6;
+  font-size: 12.5px;
+  color: var(--gray);
+}
+.wmNote {
+  margin: 9px 0 0;
+}
+.wmClear {
+  color: var(--red);
+  font-size: 13px;
+}
+.wmStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.wmStat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(16px, 1.6vw, 26px);
+}
+.wmStat:first-child {
+  background: linear-gradient(114deg, var(--soft), var(--panel));
+}
+.wmStat:first-child strong {
+  color: var(--pine);
+}
+.wmStat span {
+  font-size: 14px;
+}
+.wmStat strong {
+  font-size: clamp(23px, 2vw, 34px);
+  line-height: 1.25;
+  font-weight: 620;
+  letter-spacing: -0.028em;
+}
+.wmStat small {
+  margin-top: auto;
+  font-size: 12px;
+  color: var(--gray);
+}
+.wmReturn {
+  padding: 22px clamp(16px, 2vw, 30px) 17px;
+}
+.wmReturn .wmFlex {
+  gap: 14px;
+}
+.wmReturn .title {
+  margin: 0;
+}
+.wmLegend {
+  font: 13px/1.5 var(--num);
+  margin-top: 10px;
+  gap: 8px 20px;
+  min-height: 35px;
+}
+.wmLegend time {
+  color: var(--gray);
+}
+.wmLegend span {
+  gap: 6px;
+}
+.wmLegend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.wmLegend b {
+  font-size: 15px;
+  font-weight: 620;
+}
+.wmReturn .wmGraph {
+  height: clamp(235px, 30vh, 330px);
+}
+.wmFoot {
+  justify-content: space-between;
+  gap: 4px;
+}
+.wmFoot a {
+  font-size: 11px;
+}
+.wmFoot a:hover,
+.wmNoHistory button {
+  color: var(--pine);
+  text-decoration: underline;
+}
+.wmNoHistory {
+  padding: 48px 12px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  font-size: 14px;
+  gap: 10px;
+  color: var(--gray);
+}
+.wmNoHistory b {
+  color: var(--ink);
+  font-size: 16px;
+}
+@media (max-width: 960px) {
+  .wmStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+@media (max-width: 740px) {
+  .wmBoard {
+    gap: 12px;
+  }
+  .wmStat {
+    padding: 14px;
+    gap: 5px;
+  }
+  .wmStat strong {
+    font-size: clamp(17px, 4.9vw, 24px);
+  }
+  .wmStat span {
+    font-size: 12px;
+  }
+  .wmStat small {
+    font-size: 11px;
+  }
+  .wmFlex .tradeCsvTools,
+  .wmReturn .tabs {
+    margin-left: 0;
+  }
+  .wmFlex,
+  .wmReturn .wmFlex {
+    gap: 9px;
+  }
+  .wmReturn .tabs {
+    width: 100%;
+  }
+  .wmReturn .tabs button {
+    flex: 1;
+    min-width: 0;
+    padding: 0 5px;
+  }
+  .wmLegend {
+    gap: 4px 12px;
+    font-size: 12px;
+  }
+  .wmLegend time {
+    width: 100%;
+  }
+  .wmLegend b {
+    font-size: 13px;
+  }
+  .wmLegend button.icon {
+    width: 25px;
+    height: 25px;
+  }
+  .wmReturn .wmGraph {
+    height: 230px;
+  }
+}

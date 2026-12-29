@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Btn,
   Tabs,
@@ -17,7 +18,11 @@ import {
   type Data,
 } from './client';
 import { SymbolPicker } from './Workspace';
-import { Candles, Lines } from './Charts';
+import { Candles } from './Charts';
+import { ReturnsChart } from './ReturnsChart';
+import { demoMarket } from './demoMarket';
+
+const masked = '••••';
 function Ticket({
   quote,
   book,
@@ -29,7 +34,7 @@ function Ticket({
   symbol: string;
   mode: string;
 }) {
-  const { state, open, run, busy } = useMate(),
+  const { state, open, run, busy, zen } = useMate(),
     draft =
       state.order?.symbol === symbol && mode === 'paper' ? state.order : null;
   const [side, dir] = useState(draft?.side === 'sell' ? 1 : 0),
@@ -69,6 +74,15 @@ function Ticket({
     const result = await run('preview', args);
     if (result) open('confirmTrade', { ...args, ...result });
   };
+  if (zen)
+    return (
+      <section className="block ticket">
+        <Title>模拟委托</Title>
+        <p className="muted s14">
+          隐私模式已隐藏账户资金、价格和数量。关闭顶栏隐私模式后可继续填写委托。
+        </p>
+      </section>
+    );
   return (
     <section className="block ticket stack">
       <Title extra={<span className="badge gray">{short(symbol)}</span>}>
@@ -182,7 +196,7 @@ function Ledger({
   mode: string;
   onPick: (s: string) => void;
 }) {
-  const { go, question, open, run } = useMate(),
+  const { go, question, open, run, zen, dark } = useMate(),
     [tab, set] = useState(0);
   const orders = book.orders.filter(
     (o: Data) => tab === 2 || o.status === 'pending',
@@ -199,6 +213,9 @@ function Ledger({
       <div className="row ledgerTop">
         <h2 className="title">{mode === 'paper' ? '模拟账户' : '回放账户'}</h2>
         <span className="badge gray">独立资金 · USD</span>
+        <Link className="plain sm" to={'/finmate/portfolio?book=' + mode}>
+          财富看板 ↗
+        </Link>
         <div className="row push">
           <Btn
             icon="Sparkles"
@@ -220,7 +237,7 @@ function Ledger({
           <div key={k}>
             <small>{k}</small>
             <b className={'num ' + (i > 2 ? tone(v) : '')}>
-              {i === 4 ? pct(v) : '$' + price(v)}
+              {i === 4 ? pct(v) : zen ? masked : '$' + price(v)}
             </b>
           </div>
         ))}
@@ -250,14 +267,16 @@ function Ledger({
                   {r.symbol}
                 </button>
                 <span>
-                  {r.qty} 股 · 可卖 {r.available}
+                  {zen ? masked : r.qty} 股 · 可卖 {zen ? masked : r.available}
                 </span>
-                <span>成本 {price(r.cost)}</span>
+                <span>成本 {zen ? masked : price(r.cost)}</span>
                 <span>
-                  市值 {price(r.value)}
+                  市值 {zen ? masked : price(r.value)}
                   <small className="muted"> · {date(r.at)}</small>
                 </span>
-                <span className={tone(r.pnl)}>浮盈亏 {price(r.pnl)}</span>
+                <span className={tone(r.pnl)}>
+                  浮盈亏 {zen ? masked : price(r.pnl)}
+                </span>
               </div>
             ))
           ) : (
@@ -265,24 +284,29 @@ function Ledger({
           )
         ) : tab === 3 ? (
           <>
-            <Lines
-              series={[
-                {
-                  name: '每日权益 · USD',
-                  values: book.ledger.map((v: Data) => v.equity),
-                },
-              ]}
-              labels={book.ledger.map((v: Data) => date(v.at))}
-            />
+            {book.ledger.length > 1 ? (
+              <ReturnsChart
+                label="累计收益率"
+                benchmark=""
+                comparison={[]}
+                dark={dark}
+                portfolio={book.ledger.map((v: Data) => ({
+                  t: Math.floor(v.at / 86400000) * 86400000,
+                  c: v.equity / 1000 - 100,
+                }))}
+              />
+            ) : (
+              <Empty>记录两日权益后显示收益曲线</Empty>
+            )}
             {book.orders
               .filter((v: Data) => v.status === 'filled')
               .map((o: Data) => (
                 <div key={o.id} className="def">
-                  {o.symbol} · {o.side === 'buy' ? '买' : '卖'} {o.qty} 股 ·{' '}
-                  {date(o.at)}
+                  {o.symbol} · {o.side === 'buy' ? '买' : '卖'}{' '}
+                  {zen ? masked : o.qty} 股 · {date(o.at)}
                   <span>
-                    {o.reason || '未填写理由'}{' '}
-                    {o.pnl != null ? '已实现盈亏 $' + price(o.pnl) : ''}
+                    {zen ? masked : o.reason || '未填写理由'}{' '}
+                    {!zen && o.pnl != null ? '已实现盈亏 $' + price(o.pnl) : ''}
                   </span>
                 </div>
               ))}
@@ -295,19 +319,23 @@ function Ledger({
                 {short(r.symbol)}
               </button>
               <span>
-                {r.side === 'buy' ? '买入' : '卖出'} {r.qty} 股 · {date(r.at)}
+                {r.side === 'buy' ? '买入' : '卖出'} {zen ? masked : r.qty} 股 ·{' '}
+                {date(r.at)}
               </span>
-              <span>{r.limit ? '限价 ' + price(r.limit) : '市价'}</span>
               <span>
-                {status[r.status]} {r.price ? price(r.price) : ''}
+                {r.limit ? '限价 ' + (zen ? masked : price(r.limit)) : '市价'}
+              </span>
+              <span>
+                {status[r.status]}{' '}
+                {r.price ? (zen ? masked : price(r.price)) : ''}
               </span>
               {r.status === 'pending' ? (
                 <Btn on={() => run('cancel', { mode, id: r.id }, '已撤单')}>
                   撤单
                 </Btn>
               ) : (
-                <span className="muted cut" title={r.reason}>
-                  {r.reason}
+                <span className="muted cut" title={zen ? undefined : r.reason}>
+                  {zen ? masked : r.reason}
                 </span>
               )}
             </div>
@@ -320,7 +348,7 @@ function Ledger({
   );
 }
 export function Market() {
-  const { state, symbol, open, go, question, run, busy, refresh, notice } =
+  const { state, symbol, open, go, question, run, busy, refresh, notice, zen } =
     useMate();
   const [tab, set] = useState(state.showReplay ? 1 : 0),
     [replaySymbol, choose] = useState(symbol);
@@ -348,6 +376,31 @@ export function Market() {
   );
   const q = data?.quote,
     alarm = book.alerts.find((a: Data) => a.symbol === s && !a.hitAt);
+  // Never use display-only quotes for paper orders, account values or historical replay.
+  const [chartChoice, chooseChart] = useState<{
+    symbol: string;
+    demo: boolean;
+  }>();
+  const hasBars = !!data?.bars?.length;
+  const showDemo =
+    !tab &&
+    !!s &&
+    (!hasBars ||
+      (chartChoice && chartChoice.symbol === s
+        ? chartChoice.demo
+        : !q || q.stale));
+  const demo = useMemo(() => (showDemo ? demoMarket(s) : null), [s, showDemo]);
+  const { data: intraday } = useRead(
+    'intraday',
+    { symbol: s },
+    !tab && hasBars && !demo,
+    60000,
+  );
+  const fills = useMemo(
+    () => book.orders.filter((o: Data) => o.symbol === s && o.filledAt),
+    [book.orders, s],
+  );
+  const displayQuote = demo?.quote ?? q;
   async function advance() {
     const v = await run('advance', { version: book.version });
     if (v)
@@ -405,7 +458,7 @@ export function Market() {
         <div className="block pad">
           <Title>用历史 K 线回放模拟交易</Title>
           <p className="muted">
-            独立 10 万美元虚拟资金，按最多 61
+            独立{zen ? '' : ' 10 万美元'}虚拟资金，按最多 61
             个共同交易日逐日推进。仅展示已经推进到的历史数据。
           </p>
           <Field label="1 至 5 个美股代码，空格分隔">
@@ -427,7 +480,9 @@ export function Market() {
         <>
           <div className="quotes block">
             {codes.map((v) => {
-              const x = quotes?.[v] || (v === s ? q : null);
+              const quote = quotes?.[v] || (v === s ? q : null);
+              const sample = demo && (v === s || !quote || quote.stale);
+              const x = sample ? demoMarket(v).quote : quote;
               return (
                 <button
                   className={'ticker ' + (s === v ? 'chosen' : '')}
@@ -437,10 +492,13 @@ export function Market() {
                   <Logo s={v} />
                   <span>
                     <b>{short(v)}</b>
-                    <small>{company(v)}</small>
+                    <small>
+                      {company(v)}
+                      {sample ? ' · 演示' : ''}
+                    </small>
                   </span>
                   <span className="num">
-                    <b>{price(x?.price)}</b>
+                    <b>{zen ? masked : price(x?.price)}</b>
                     <small className={tone(x?.move)}>{pct(x?.move)}</small>
                   </span>
                 </button>
@@ -452,10 +510,13 @@ export function Market() {
               <div className="row kname">
                 <h2 className="title">{company(s)}</h2>
                 <span className="s14 muted">{short(s)}</span>
-                <strong className={'num ' + tone(q?.move)}>
-                  {price(q?.price)}
+                <strong className={'num ' + tone(displayQuote?.move)}>
+                  {zen ? masked : price(displayQuote?.price)}
                 </strong>
-                <b className={tone(q?.move)}>{pct(q?.move)}</b>
+                <b className={tone(displayQuote?.move)}>
+                  {pct(displayQuote?.move)}
+                </b>
+                {demo && <span className="badge gray">演示报价</span>}
                 {tab && (
                   <div className="row push">
                     <Btn
@@ -488,23 +549,64 @@ export function Market() {
                   </div>
                 )}
               </div>
-              <small className="muted">
-                {date(q?.at, true)}　{q?.provider}{' '}
-                {!tab && ' · 每分钟刷新，报价可能延迟'}
-                {q?.stale ? ' · 报价过期' : ''} {data?.quoteIssue || ''}
-              </small>
-              {error || data?.error ? (
+              {!demo && q && (
+                <small className="muted">
+                  {date(q?.at, true)}　{q?.provider}{' '}
+                  {!tab && ' · 每分钟刷新，报价可能延迟'}
+                  {q?.stale ? ' · 报价过期' : ''} {data?.quoteIssue || ''}
+                </small>
+              )}
+              {demo && (
+                <div className="fm-plot-note">
+                  <b>演示图表</b>
+                  <span>
+                    {!data && !error
+                      ? '行情加载中。'
+                      : !hasBars
+                        ? '暂无可用日线。'
+                        : !q
+                          ? '未获取到报价。'
+                          : q.stale
+                            ? '报价已过期。'
+                            : ''}
+                    {q && !q.stale
+                      ? '模拟委托仍使用行情源报价。'
+                      : '示例数据不参与模拟成交。'}
+                  </span>
+                  {hasBars ? (
+                    <button
+                      type="button"
+                      onClick={() => chooseChart({ symbol: s, demo: false })}
+                    >
+                      查看行情源 K 线
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => open('settings')}>
+                      管理数据源
+                    </button>
+                  )}
+                </div>
+              )}
+              {!demo && !q && data?.quoteIssue && (
+                <small className="muted">{data.quoteIssue}</small>
+              )}
+              {!demo && (error || data?.error) ? (
                 <Empty>
                   {error || data?.error}
                   <Btn on={() => open('settings')}>管理数据源</Btn>
                 </Empty>
-              ) : data ? (
+              ) : demo || data ? (
                 <Candles
                   key={s + mode}
-                  values={data.bars}
-                  fills={book.orders.filter(
-                    (o: Data) => o.symbol === s && o.filledAt,
-                  )}
+                  symbol={s}
+                  values={demo?.bars ?? data.bars}
+                  intraday={demo?.intraday ?? (tab ? undefined : intraday)}
+                  fills={demo ? undefined : fills}
+                  onDemo={
+                    !tab && !demo
+                      ? () => chooseChart({ symbol: s, demo: true })
+                      : undefined
+                  }
                 />
               ) : (
                 <Empty>读取行情中…</Empty>

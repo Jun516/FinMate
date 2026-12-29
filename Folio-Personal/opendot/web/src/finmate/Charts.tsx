@@ -1,12 +1,11 @@
-import { useMemo, useRef, useState, useLayoutEffect } from 'react';
+import { useState } from 'react';
 import {
-  Btn,
   Tabs,
   I,
   Empty,
   pct,
   price,
-  date,
+  useMate,
   short,
   type Data,
 } from './client';
@@ -149,329 +148,7 @@ export function CompareChart({ data }: { data: Data[] }) {
     </section>
   );
 }
-function aggregate(values: Data[], period: number) {
-  const out: Data[] = [];
-  for (const b of values) {
-    const id =
-      period === 2
-        ? new Date(b.t).toISOString().slice(0, 7)
-        : period === 1
-          ? Math.floor((b.t / 86400000 + 3) / 7)
-          : b.t;
-    const a = out.at(-1);
-    if (a && a.id === id) {
-      a.t = b.t;
-      a.h = Math.max(a.h, b.h);
-      a.l = Math.min(a.l, b.l);
-      a.c = b.c;
-      a.v += b.v;
-    } else out.push({ ...b, id });
-  }
-  let fast = out[0]?.c,
-    slow = fast,
-    signal = 0;
-  out.forEach((b, i) => {
-    fast += ((b.c - fast) * 2) / 13;
-    slow += ((b.c - slow) * 2) / 27;
-    b.dif = fast - slow;
-    signal += (b.dif - signal) * 0.2;
-    b.dea = signal;
-    b.macd = 2 * (b.dif - signal);
-    b.ma = [5, 10, 20].map((p) =>
-      i < p - 1
-        ? null
-        : out.slice(i + 1 - p, i + 1).reduce((z, x) => z + x.c, 0) / p,
-    );
-  });
-  return out;
-}
-export function Candles({
-  values,
-  mini = false,
-  fills = [],
-}: {
-  values: Data[];
-  mini?: boolean;
-  fills?: Data[];
-}) {
-  const [period, span] = useState(0),
-    [ma, show] = useState([true, true, true]),
-    [macd, ind] = useState(0);
-  const [zoom, size] = useState(1),
-    [hover, cursor] = useState(-1),
-    [w, width] = useState(680);
-  const host = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const node = host.current!;
-    const obs = new ResizeObserver(() =>
-      width(Math.max(node.clientWidth, 240)),
-    );
-    obs.observe(node);
-    return () => obs.disconnect();
-  }, []);
-  const data = useMemo(() => aggregate(values, period), [values, period]);
-  const end = w - 56,
-    bars = data.slice(-Math.max(12, Math.floor(end / [18, 12, 8, 5][zoom]))),
-    n = bars.length;
-  const b = bars[hover] || bars[n - 1],
-    h = mini ? 181 : 363,
-    base = mini ? h - 26 : h - 117,
-    step = end / n,
-    x = (i: number) => (i + 0.5) * step;
-  const prices = bars.flatMap((b) => [
-      b.h,
-      b.l,
-      ...b.ma.filter((v: number, i: number) => v && ma[i]),
-    ]),
-    min = Math.min(...prices),
-    max = Math.max(...prices);
-  const pad = (max - min) * 0.07 || 1,
-    upper = max + pad,
-    lower = min - pad,
-    y = (v: number) => 8 + ((upper - v) / (upper - lower)) * (base - 8);
-  const vMax =
-    Math.max(
-      ...bars.map((b) =>
-        macd
-          ? Math.max(Math.abs(b.dif), Math.abs(b.dea), Math.abs(b.macd))
-          : b.v,
-      ),
-    ) || 1;
-  const vol = (v: number) =>
-    h - 25 - (macd ? 0.5 + v / vMax / 2 : v / vMax) * 60;
-  const stroke = (v: Data) => (v.c >= v.o ? '#07977a' : '#dc614d');
-  const line = (
-    pick: (r: Data) => number,
-    scale: (v: number) => number,
-    color: string,
-  ) => (
-    <polyline
-      key={color}
-      points={bars
-        .map((r, i) => (pick(r) == null ? '' : x(i) + ',' + scale(pick(r))))
-        .join(' ')}
-      stroke={color}
-      strokeWidth={1.45}
-      fill="none"
-    />
-  );
-  const shades = ['#db802e', '#6976ca', '#23809b'];
-  return (
-    <div ref={host} className="fmCandles">
-      {!mini && (
-        <div className="row ktools">
-          <Tabs
-            options={['日 K', '周 K', '月 K']}
-            value={period}
-            on={(v) => {
-              span(v);
-              cursor(-1);
-            }}
-          />
-          <Tabs options={['成交量', 'MACD']} value={macd} on={ind} />
-          <div className="row g12">
-            {ma.map((v, i) => (
-              <button
-                key={i}
-                className={'maKey ' + (v ? '' : 'off')}
-                onClick={() => show(ma.map((m, j) => (j === i ? !m : m)))}
-              >
-                <i style={{ background: shades[i] }} />
-                MA{[5, 10, 20][i]}
-              </button>
-            ))}
-          </div>
-          <div className="fl push">
-            <Btn
-              icon="ZoomOut"
-              kind="icon"
-              title="缩小"
-              on={() => size(Math.min(3, zoom + 1))}
-            />
-            <Btn
-              icon="ZoomIn"
-              kind="icon"
-              title="放大"
-              on={() => size(Math.max(0, zoom - 1))}
-            />
-          </div>
-        </div>
-      )}
-      {b ? (
-        <>
-          <div className="ohlc num">
-            <b>{date(b.t)}</b>
-            {['o', 'h', 'l', 'c'].map((k, i) => (
-              <span key={k}>
-                {'开高低收'[i]}{' '}
-                <b style={{ color: stroke(b) }}>{price(b[k])}</b>
-              </span>
-            ))}
-            {!mini &&
-              ma.map(
-                (v, i) =>
-                  v && (
-                    <span key={i} style={{ color: shades[i] }}>
-                      MA{[5, 10, 20][i]} {price(b.ma[i])}
-                    </span>
-                  ),
-              )}
-          </div>
-          <svg
-            className="kSvg"
-            width="100%"
-            height={h}
-            viewBox={`0 0 ${w} ${h}`}
-            aria-label="行情 K 线，方向键选择日期"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
-                e.preventDefault();
-                cursor(
-                  Math.min(
-                    n - 1,
-                    Math.max(
-                      0,
-                      (hover < 0 ? n - 1 : hover) +
-                        (e.key === 'ArrowRight' ? 1 : -1),
-                    ),
-                  ),
-                );
-              }
-            }}
-            onPointerMove={(e) =>
-              cursor(
-                Math.min(
-                  n - 1,
-                  Math.max(
-                    0,
-                    Math.floor(
-                      (e.clientX -
-                        e.currentTarget.getBoundingClientRect().left) /
-                        step,
-                    ),
-                  ),
-                ),
-              )
-            }
-            onPointerLeave={() => cursor(-1)}
-          >
-            {Array.from({ length: 6 }, (_, i) => {
-              const v = lower + ((upper - lower) * i) / 5;
-              return (
-                <g key={i}>
-                  <path
-                    d={`M0 ${y(v)}H${end}`}
-                    stroke="#dee7e0"
-                    strokeDasharray="3 4"
-                  />
-                  <text x={w - 1} y={y(v) + 4} textAnchor="end">
-                    {price(v)}
-                  </text>
-                </g>
-              );
-            })}
-            {bars.map((r, i) => {
-              const show =
-                  i === n - 1 ||
-                  (i % Math.ceil(n / Math.max(2, Math.floor(end / 96))) === 0 &&
-                    i < n - 1 - (n * 58) / end),
-                volume = macd ? r.macd : r.v;
-              const tx = new Set(
-                fills
-                  .filter(
-                    (f) =>
-                      !period &&
-                      date(f.filledAt, true).slice(0, 10) ===
-                        date(r.t, true).slice(0, 10),
-                  )
-                  .map((f) => f.side),
-              );
-              return (
-                <g key={r.t} fill={stroke(r)}>
-                  {show && (
-                    <>
-                      <path
-                        d={`M${x(i)} 8V${h - 24}`}
-                        stroke="#e6ebe5"
-                        strokeDasharray="3 4"
-                      />
-                      <text
-                        x={x(i)}
-                        y={h - 5}
-                        textAnchor={
-                          i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'
-                        }
-                      >
-                        {period === 2
-                          ? new Date(r.t).toISOString().slice(0, 7)
-                          : date(r.t)}
-                      </text>
-                    </>
-                  )}
-                  <path d={`M${x(i)} ${y(r.h)}V${y(r.l)}`} stroke={stroke(r)} />
-                  <rect
-                    x={x(i) - step * 0.33}
-                    y={y(Math.max(r.o, r.c))}
-                    width={step * 0.66}
-                    height={Math.max(1, Math.abs(y(r.o) - y(r.c)))}
-                  />
-                  {tx.size > 0 && (
-                    <text x={x(i)} y={y(r.l) + 12} textAnchor="middle">
-                      {tx.size > 1 ? '↕' : tx.has('buy') ? 'B' : 'S'}
-                    </text>
-                  )}
-                  {!mini && (
-                    <rect
-                      x={x(i) - step * 0.33}
-                      y={Math.min(vol(0), vol(volume))}
-                      width={step * 0.66}
-                      height={Math.abs(vol(0) - vol(volume))}
-                      fill={
-                        macd ? (volume > 0 ? '#07977a' : '#dc614d') : stroke(r)
-                      }
-                      opacity={0.65}
-                    />
-                  )}
-                </g>
-              );
-            })}
-            {shades.map((c, i) => ma[i] && line((r) => r.ma[i], y, c))}
-            {!mini && (
-              <text x={0} y={base + 22}>
-                {macd
-                  ? `MACD (12,26,9)　DIF ${price(b.dif)}　DEA ${price(b.dea)}　柱 ${price(b.macd)}`
-                  : `成交量　${price(b.v, 0)} 股`}
-              </text>
-            )}
-            {!!macd && line((r) => r.dif, vol, '#e9953c')}
-            {!!macd && line((r) => r.dea, vol, '#6774ca')}
-            {bars[hover] && (
-              <path
-                d={`M${x(hover)} 8V${h - 25} M0 ${y(b.c)}H${end}`}
-                stroke="#49655c"
-                strokeDasharray="5 4"
-              />
-            )}
-            <rect
-              x={end}
-              y={y(b.c) - 9}
-              width="56"
-              height="18"
-              fill={stroke(b)}
-              rx={3}
-            />
-            <text className="kBadge" x={w - 3} y={y(b.c) + 4} textAnchor="end">
-              {price(b.c)}
-            </text>
-          </svg>
-        </>
-      ) : (
-        <Empty>暂无有效 K 线</Empty>
-      )}
-    </div>
-  );
-}
+export { MarketChart as Candles } from './MarketChart';
 export function Stress({
   weight,
   total,
@@ -488,6 +165,7 @@ export function Stress({
   onChange?: (v: number) => void;
 }) {
   const [drop, move] = useState(initial);
+  const { zen } = useMate();
   const delta = weight != null ? (-weight * drop) / 100 : undefined;
   return (
     <section className="block riskPanel whatIf">
@@ -528,7 +206,9 @@ export function Stress({
           <strong>{pct(delta)}</strong>
           <span className="amount num">
             {total != null && delta != null
-              ? price((total * delta) / 100) + ' ' + base
+              ? zen
+                ? '••••'
+                : price((total * delta) / 100) + ' ' + base
               : ''}
           </span>
         </div>

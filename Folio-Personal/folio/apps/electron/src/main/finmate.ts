@@ -100,7 +100,7 @@ export async function serveFinMate(host: AgentKernelHost, profile: string) {
       case 'bars':
         return host.getKline({
           symbol,
-          period: args.period === '1w' ? '1w' : '1d',
+          period: args.period === '5m' ? '5m' : args.period === '1w' ? '1w' : '1d',
           limit: Math.min(1000, Math.max(50, Number(args.limit) || 360)),
         });
       case 'portfolio':

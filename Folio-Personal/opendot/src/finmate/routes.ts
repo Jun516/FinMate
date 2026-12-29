@@ -23,7 +23,7 @@ import {
   enabledOwner,
   type Row,
 } from './store.js';
-import { market, quote, symbolOf, portfolio, library } from './finance.js';
+import { bars, market, quote, symbolOf, portfolio, library } from './finance.js';
 import {
   allowed,
   channelState,
@@ -152,6 +152,14 @@ async function request(owner: string, op: string, a: Row) {
       const thread = get(owner, 'thread', idField.parse(a.id));
       if (!thread) throw Error('未找到该对话');
       return thread;
+    }
+    case 'intraday':
+      return bars(owner, symbolOf(a.symbol), '5m');
+    case 'benchmark': {
+      const symbol = z.enum(['VOO.US', 'QQQ.US']).parse(a.symbol);
+      const series = await bars(owner, symbol);
+      const cutoff = a.replay === true ? accountView(owner, 'replay').asOf : Date.now();
+      return series.filter(({ t }) => t <= cutoff).map(({ t, c }) => ({ t, c }));
     }
     case 'market': {
       const s = symbolOf(a.symbol);

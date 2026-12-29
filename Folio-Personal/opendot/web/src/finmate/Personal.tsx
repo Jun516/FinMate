@@ -19,6 +19,7 @@ import {
 } from './client';
 import { Lines } from './Charts';
 import { Preferences, NativeSettings, Accounts } from './Settings';
+import { DebatePanel } from './DebatePanel';
 const providers: Record<string, string> = {
   feishu: '飞书',
   qq: 'QQ',
@@ -1122,6 +1123,8 @@ export function Modals() {
       notice(result.status === 'filled' ? '已模拟成交' : '委托已挂单');
   };
   switch (d.name) {
+    case 'debate':
+      return <DebatePanel symbol={d.symbol} />;
     case 'provider':
     case 'channels':
       return <NativeSettings channels={d.name === 'channels'} />;

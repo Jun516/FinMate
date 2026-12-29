@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useAuthStore } from '../stores/auth';
 import { UserChannelsSection } from '../components/settings/UserChannelsSection';
 import { ClaudeProviderSection } from '../components/settings/ClaudeProviderSection';
+import { FinancialMcp } from './FinancialMcp';
 import {
   Btn,
   Dialog,
@@ -65,6 +66,8 @@ function Connections() {
   }
   return (
     <div className="stack g14">
+      <FinancialMcp />
+      <Title>行情与账户</Title>
       <p>
         报价与持仓由已连接的数据源提供。只读持仓用于计算仓位，模拟盘独立记账。
       </p>

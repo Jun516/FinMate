@@ -93,6 +93,20 @@ export async function serveFinMate(host: AgentKernelHost, profile: string) {
         const { bridge: _bridge, ...data } = snap;
         return data;
       }
+      case 'researchSkills': {
+        // Reuse SkillHub's enabled flags and capability requirements. Never
+        // forward a skill body, credential, or executable definition to the UI.
+        const loaded = await host.listSkills();
+        return host.listSkillReadiness()
+          .filter(s => ['longbridge-technical', 'longbridge-fundamentals'].includes(s.skillId))
+          .map(s => ({
+            id: s.skillId,
+            enabled: loaded.find(skill => skill.id === s.skillId)?.enabled !== false,
+            capabilities: s.required.filter(id => !s.missing.includes(id)),
+          }));
+      }
+      case 'valuation':
+        return host.getCalcIndex(symbol);
       case 'statement':
         return host.finmateStatement(symbol);
       case 'quote':

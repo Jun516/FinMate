@@ -4,7 +4,15 @@
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { pathToFileURL } from 'node:url';
 import { querySchema, toolInfo } from './protocol.js';
+
+// Shared by the stdio snapshot adapter and the in-process FinMate demo.
+// Importing this module must never attach a transport to OpenDot's stdin.
+export const readOnlyAnnotations = {
+  readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+} as const;
+export const readOnlyServer = (name: string) => new McpServer({ name, version: '1.0.0' });
 
 async function main() {
   const token = process.env.FOLIO_READ_TOKEN ?? '';
@@ -12,11 +20,11 @@ async function main() {
   if (!/^[a-f0-9]{64}$/.test(token) || !Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('Configure FOLIO_READ_TOKEN and FOLIO_READ_PORT.');
   }
-  const server = new McpServer({ name:'folio-personal-readonly', version:'1.0.0' });
+  const server = readOnlyServer('folio-personal-readonly');
   for (const [name, description] of Object.entries(toolInfo)) {
     server.registerTool(name,{
       description, inputSchema:querySchema.shape.args.shape,
-      annotations:{ readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false },
+      annotations: readOnlyAnnotations,
     }, async args => {
       const q = querySchema.safeParse({ name,args });
       const fail = (text:string) => ({ isError:true, content:[{ type:'text' as const,text }] });
@@ -35,7 +43,9 @@ async function main() {
   }
   await server.connect(new StdioServerTransport());
 }
-void main().catch(() => {
-  console.error('Cannot start FinMate MCP. Verify the local read-only configuration.');
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  void main().catch(() => {
+    console.error('Cannot start FinMate MCP. Verify the local read-only configuration.');
+    process.exitCode = 1;
+  });
+}

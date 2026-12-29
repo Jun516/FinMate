@@ -1,4 +1,8 @@
 import { Hono } from 'hono';
+import { randomUUID } from 'node:crypto';
+import { callbackPage } from './mcp-oauth.js';
+import { mcpAction } from './financial-mcp.js';
+import { reportFacts } from './report-facts.js';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 import type { Variables } from '../web-context.js';
@@ -61,9 +65,21 @@ api.use('*', async (c, next) => {
     !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(h('host') || '')
   )
     return c.json({ error: '仅支持本机访问' }, 403);
-  if (!/^application\/json(?:;|$)/i.test(h('content-type') || ''))
+  if (
+    c.req.method !== 'GET' &&
+    !/^application\/json(?:;|$)/i.test(h('content-type') || '')
+  )
     return c.json({ error: '请使用 JSON' }, 415);
   await next();
+});
+api.get('/oauth/callback', (c) => {
+  const nonce = randomUUID();
+  c.header('Referrer-Policy', 'no-referrer');
+  c.header(
+    'Content-Security-Policy',
+    `default-src 'none'; script-src 'nonce-${nonce}'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'`,
+  );
+  return c.html(callbackPage(nonce));
 });
 api.post('/engine', async (c) => {
   if (
@@ -144,8 +160,23 @@ async function parseHoldings(owner: string, a: Row) {
   return draft;
 }
 const busy = new Set<string>();
-async function request(owner: string, op: string, a: Row) {
+async function request(owner: string, op: string, a: Row, origin: string) {
   switch (op) {
+    case 'mcpList':
+    case 'mcpAdd':
+    case 'mcpToggle':
+    case 'mcpRemove':
+    case 'mcpRefresh':
+    case 'mcpAuthorize':
+    case 'mcpFinish':
+    case 'mcpCall':
+      return mcpAction(owner, op, a, origin);
+    case 'reportFacts': {
+      const input = z
+        .strictObject({ symbol: symbolField, serverId: z.uuid().optional() })
+        .parse(a);
+      return reportFacts(owner, symbolOf(input.symbol), input.serverId);
+    }
     case 'state':
       return state(owner);
     case 'thread': {
@@ -399,6 +430,12 @@ async function request(owner: string, op: string, a: Row) {
   }
 }
 const writes = new Set([
+  'mcpAdd',
+  'mcpToggle',
+  'mcpRemove',
+  'mcpAuthorize',
+  'mcpFinish',
+  'mcpRefresh',
   'import',
   'selectAccount',
   'rule',
@@ -455,7 +492,10 @@ api.post('/call', authMiddleware, async (c) => {
       if (old) remove(old, 'owner', 'main');
       put(owner, 'owner', { at: Date.now() });
     }
-    const data = op === 'grant' ? true : await request(owner, op, args);
+    const data =
+      op === 'grant'
+        ? true
+        : await request(owner, op, args, c.req.header('origin')!);
     return c.json({ data: data ?? true });
   } catch (e) {
     const error =

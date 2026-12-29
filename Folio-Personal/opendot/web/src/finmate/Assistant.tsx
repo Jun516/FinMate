@@ -117,6 +117,20 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
         <div className="subtitle">
           {zen ? 'Zen 模式已隐藏文字摘要。' + effect : summary}
         </div>
+        {s && (
+          <div className="row wrap sectionGap">
+            {t.symbols.slice(0, 3).map((code: string) => (
+              <Btn
+                key={code}
+                icon="BookOpen"
+                kind="subbtn sm"
+                on={() => open('debate', { symbol: code })}
+              >
+                {short(code)} · 多空辩论
+              </Btn>
+            ))}
+          </div>
+        )}
         {card && t.weight == null && t.kind !== 'statement' && (
           <div className="row wrap sectionGap">
             <Btn kind="subbtn" icon="Wallet" on={() => open('accounts')}>
@@ -407,7 +421,7 @@ function Answer({ turn: t, id }: { turn: Data; id: string }) {
   );
 }
 export function Assistant() {
-  const { state, open, question, busy, go, zen } = useMate();
+  const { state, open, question, busy, go, zen, symbol } = useMate();
   const [input, set] = useState(''),
     [model, setModel] = useState(false),
     [search, filter] = useState(''),
@@ -421,6 +435,7 @@ export function Assistant() {
     !!chosen && !brief?.turns,
   );
   const current = brief?.turns ? brief : data;
+  const reportSymbol = current?.turns?.at(-1)?.symbols?.[0] || symbol;
   const last = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!current?.turns.length) return;
@@ -524,6 +539,14 @@ export function Assistant() {
             </span>
           </h1>
           <div className="row">
+            <Btn
+              icon="BookOpen"
+              kind="subbtn sm"
+              title={'多空辩论 · ' + reportSymbol}
+              on={() => open('debate', { symbol: reportSymbol })}
+            >
+              深度研报
+            </Btn>
             <Btn icon="Plus" on={() => start()} title="新对话" />
             <Btn icon="Brain" title="记忆" on={() => open('memory')} />
           </div>

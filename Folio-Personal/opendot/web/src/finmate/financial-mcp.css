@@ -1,0 +1,82 @@
+.fm-ui .settingCard.fmMcp {
+  margin: 14px 0 4px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.fmMcp .sp {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fmMcp .fmField {
+  margin-top: 2px;
+}
+.fmMcp small {
+  color: var(--gray);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.mcpServer {
+  min-width: 0;
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.mcpServer strong {
+  font-size: 15px;
+}
+.mcpServer small a {
+  display: block;
+  text-decoration: underline;
+}
+.mcpServer summary,
+.mcpServer small a {
+  color: var(--pine);
+  font-weight: 560;
+  cursor: pointer;
+}
+.mcpServer summary {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-size: 13px;
+}
+.mcpServer form {
+  margin-top: 10px;
+}
+.mcpActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.mcpActions button {
+  min-height: 32px;
+  font-size: 13px;
+}
+.mcpActions .mcpRemove {
+  margin-left: auto;
+}
+.mcpActions .mcpRemove,
+.mcpError {
+  color: var(--red);
+  font-size: 13px;
+}
+.fmMcp .mcpServer textarea,
+.fmMcp .mcpServer input,
+.mcpServer pre {
+  font:
+    13px/1.55 Consolas,
+    monospace;
+}
+.mcpServer pre {
+  color: var(--ink);
+  background: var(--paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+  margin: 4px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}

@@ -562,6 +562,13 @@ export function Research() {
         <SymbolPicker />
         <div className="row push">
           <Btn icon="RefreshCw" title="刷新" on={refresh} />
+          <Btn
+            kind="linebtn"
+            icon="BookOpen"
+            on={() => open('debate', { symbol })}
+          >
+            深度研报 · 多空辩论
+          </Btn>
           <Btn kind="action" on={() => open('research', { symbol })}>
             发起研究
           </Btn>

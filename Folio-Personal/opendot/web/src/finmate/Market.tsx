@@ -445,6 +445,13 @@ export function Market() {
             <>
               <Btn icon="RefreshCw" title="更新报价" on={refresh} />
               <Btn
+                kind="linebtn"
+                icon="BookOpen"
+                on={() => open('debate', { symbol: s })}
+              >
+                多空辩论
+              </Btn>
+              <Btn
                 kind="action"
                 on={() => run('watch', { symbol: s }, '自选已更新')}
               >

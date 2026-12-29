@@ -1,0 +1,239 @@
+.fm-ui dialog.fmModal:has(.debatePanel) {
+  width: 968px;
+  max-width: 94vw;
+  max-height: 90dvh;
+  padding: 0;
+  background: var(--panel);
+  color: var(--ink);
+  overscroll-behavior: contain;
+  --report-space: clamp(16px, 3vw, 28px);
+}
+.fmModal:has(.debatePanel) .dialogHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  padding: 17px var(--report-space);
+  border-bottom: 1px solid var(--line);
+}
+.fmModal:has(.debatePanel) .dialogHead .icon {
+  flex-shrink: 0;
+}
+.fmModal:has(.debatePanel) .scrollbody {
+  padding: 0;
+}
+.debatePanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px var(--report-space) var(--report-space);
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.debatePanel p {
+  margin: 5px 0 0;
+  color: var(--gray);
+  line-height: 1.65;
+}
+.debatePanel h3 {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.debateTools,
+.debateTools label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.debateTools label {
+  min-width: 0;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--gray);
+}
+.debateTools select {
+  width: min(220px, 46vw);
+  font-size: 14px;
+  height: 38px;
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+  text-overflow: ellipsis;
+}
+.debateTools button {
+  height: 38px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.debateTools .linebtn {
+  margin-left: auto;
+}
+.debatePanel [role='status'] {
+  margin: -7px 0;
+}
+.debateBusy,
+.debateWarning {
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.debateBusy {
+  color: var(--pine);
+  background: var(--soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .debateBusy svg {
+    animation: fm-report-loading 1.15s linear infinite;
+  }
+}
+@keyframes fm-report-loading {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.debateWarning {
+  background: var(--sand);
+  color: var(--ink);
+  border-left: 3px solid var(--orange);
+}
+.debateSummary {
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: linear-gradient(105deg, var(--soft), var(--paper));
+}
+.debateSummary b {
+  color: var(--pine);
+  font-size: 17px;
+}
+.fm-ui .fmModal .debateSummary > p {
+  font-size: 15px;
+  color: var(--ink);
+}
+.debateSides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.debateFacts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 10px 0 0;
+  gap: 8px;
+}
+.debateFacts > div {
+  flex: 1 1 calc(25% - 8px);
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+@media (min-width: 781px) {
+  .debateFacts:has(> :last-child:nth-child(3n)) > div {
+    flex-basis: 30%;
+  }
+}
+.debateFacts dt,
+.debateFacts dd {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gray);
+}
+.debateFacts .num {
+  margin: 3px 0;
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.debateSides section {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--argument) 6%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--argument) 20%, var(--line));
+}
+.debateBull {
+  --argument: var(--green);
+}
+.debateBear {
+  --argument: var(--red);
+}
+.debatePanel :is(ul, ol) {
+  margin: 8px 0 0;
+  padding-left: 1.35em;
+}
+.debatePanel li + li {
+  margin-top: 8px;
+}
+.debatePanel li::marker,
+.debateSides h3 {
+  font-weight: 650;
+  color: var(--argument, var(--pine));
+}
+.debateIndicator {
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.debateIndicator > div {
+  flex: 1 1 320px;
+}
+.debateIndicator p {
+  font-size: 13px;
+  margin-top: 2px;
+}
+.debateIndicator button {
+  height: 36px;
+  font-size: 13px;
+}
+.debateFoot {
+  background: var(--paper);
+  padding: 14px 16px;
+  border-radius: 12px;
+  color: var(--gray);
+  font-size: 13px;
+}
+.debateFoot h3 {
+  color: var(--ink);
+  font-size: 14px;
+}
+.debateFoot li::marker {
+  color: var(--orange);
+}
+@media (max-width: 780px) {
+  .debateFacts > div {
+    flex-basis: 46%;
+  }
+  .debateTools label {
+    width: 100%;
+  }
+  .debateTools select {
+    flex: 1;
+  }
+}
+@media (max-width: 620px) {
+  .debateSides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .debatePanel {
+    gap: 16px;
+  }
+  .debateTools {
+    gap: 8px;
+  }
+  .debateTools button {
+    padding: 0 7px;
+    gap: 5px;
+  }
+  .debateTools .plain {
+    padding: 0;
+  }
+  .debateFacts > div {
+    padding: 10px;
+  }
+  .debateFacts .num {
+    font-size: 17px;
+  }
+}

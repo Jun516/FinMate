@@ -26,6 +26,15 @@ const runtime = join(tools, 'node_modules', 'node', 'bin', windows ? 'node.exe' 
 const requireDesk = createRequire(join(desktop,'package.json'))
 const jobs = new Set()
 const environment = { ...process.env }
+// MCP credentials belong only to the local FinMate HTTP service. Keep them out
+// of package managers, the Electron model runtime, and agent child processes.
+const mcpEnvironment = {}
+for (const key of Object.keys(environment)) {
+  if (/^FINMATE_MCP_(SERVERS|SECRET_.*)$/i.test(key)) {
+    mcpEnvironment[key] = environment[key]
+    delete environment[key]
+  }
+}
 let stopping = false
 const official = process.env.FOLIO_DOWNLOAD_SOURCE === 'official'
 const registry = official ? 'https://registry.npmjs.org/' : 'https://registry.npmmirror.com/'
@@ -103,7 +112,7 @@ function stamp(key) {
   const hash=createHash('sha256').update('finmate-unified-1')
   const paths=key==='desktop-build'?['folio/apps/electron/src/main/index.ts','folio/apps/electron/src/main/finmate.ts','folio/apps/electron/src/main/kernelHost.ts']:
     key==='web-build'?['opendot/web/src/App.tsx','opendot/web/src/pages/LoginPage.tsx','opendot/web/src/components/auth/AuthGuard.tsx','opendot/web/src/pages/SetupPage.tsx','opendot/web/src/pages/SetupChannelsPage.tsx','opendot/web/src/pages/SetupProvidersPage.tsx','opendot/web/src/finmate']:
-    ['opendot/src/web.ts','opendot/src/folio/store.ts','opendot/src/index.ts','opendot/src/im-command-utils.ts','opendot/src/finmate']
+    ['opendot/src/web.ts','opendot/src/folio/store.ts','opendot/src/folio/mcp.ts','opendot/src/index.ts','opendot/src/im-command-utils.ts','opendot/src/finmate']
   for(const name of paths) {
     const p=join(root,name)
     const files=statSync(p).isDirectory()?readdirSync(p).sort().map(f=>join(p,f)):[p]
@@ -265,6 +274,7 @@ async function main() {
     console.log(`FinMate · http://127.0.0.1:${port}/${unified?'finmate':'investment'}`)
     console.log(unified?'统一模式准备好后自动打开工作台。按 Ctrl+C 结束服务。':'已选择旧版独立网页服务。按 Ctrl+C 结束。')
     active.push(run(runtime,['dist/index.js'],inbox,{
+      ...(unified ? mcpEnvironment : {}),
       WEB_PORT:String(port),FOLIO_WEB_HOST:unified?'127.0.0.1':process.env.FOLIO_WEB_HOST || '127.0.0.1',
       FINMATE_SESSION:unified?launchKey:'',
       MINICLAW_DEMO_OPEN:'false',

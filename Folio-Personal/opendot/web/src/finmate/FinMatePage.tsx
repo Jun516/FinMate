@@ -26,6 +26,8 @@ import wealthStyles from './wealth.css?inline';
 import themeStyles from './theme.css?inline';
 import allocationStyles from './allocation.css?inline';
 import csvStyles from './trade-csv.css?inline';
+import mcpStyles from './financial-mcp.css?inline';
+import debateStyles from './debate.css?inline';
 import alps from './alps.png';
 import chip from './silicon.png';
 
@@ -45,6 +47,8 @@ const css =
     allocationStyles,
     csvStyles,
     wealthStyles,
+    mcpStyles,
+    debateStyles,
   ].join('\n');
 const views = {
   today: Today,
@@ -207,6 +211,10 @@ export default function FinMatePage() {
         ],
       }));
       go('ask');
+      const target = result.turns?.at(-1)?.symbols?.[0];
+      if (target && /多空辩论|深度研报|多空分析/.test(text)) {
+        open('debate', { symbol: target });
+      }
       return result.id as string;
     }
   }

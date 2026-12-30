@@ -63,6 +63,11 @@ export function settings(owner: string) {
     watch: ['NVDA.US', 'AAPL.US', 'MSFT.US', 'VOO.US', 'QQQ.US'],
     dailyHour: 8,
     dailyMinute: 30,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+    closeEnabled: false,
+    closeHour: 17,
+    closeMinute: 0,
+    lossThreshold: 3,
     limit: 20,
     ...get<Row>(owner, 'settings'),
   } as Row;

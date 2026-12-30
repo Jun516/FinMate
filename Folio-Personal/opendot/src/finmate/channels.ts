@@ -4,9 +4,11 @@ import { imManager } from '../im-manager.js';
 import { activeOwner, target, choices } from '../folio/access.js';
 import { isDemoOpenEnabled } from '../demo-open.js';
 import { getEarliestActiveAdmin, getRegisteredGroup } from '../db.js';
-import { ask, brief, savePlan, syncGoal } from './agent.js';
+import { ask, savePlan, syncGoal } from './agent.js';
+import { buildBrief, type BriefMode } from './briefs.js';
 import { kernel, online, personal } from './kernel.js';
 import { refreshMarks } from './paper.js';
+import { refreshTheses } from './theses.js';
 import {
   channelLog,
   db,
@@ -50,6 +52,7 @@ const schema = z.strictObject({
   enabled: z.boolean(),
   risk: z.boolean(),
   brief: z.boolean(),
+  briefDetails: z.boolean().default(false),
   weekly: z.boolean(),
   trade: z.boolean(),
   reply: z.boolean(),
@@ -57,6 +60,7 @@ const schema = z.strictObject({
 export function configure(owner: string, input: Row) {
   const { jid, enabled, ...prefs } = schema.parse(input),
     dest = target(owner, jid);
+  if (!prefs.brief) prefs.briefDetails = false;
   if (!dest || !providers.test(jid))
     throw Error('需要由本人完成配对的 QQ、飞书或微信私聊');
   db().transaction(() => {
@@ -91,7 +95,11 @@ export function configure(owner: string, input: Row) {
       )
       .all(owner, jid) as Row[];
     for (const row of waiting)
-      if (!enabled || (row.kind !== 'share' && !(prefs as Row)[row.kind]))
+      if (
+        !enabled ||
+        (row.kind !== 'share' && !(prefs as Row)[row.kind]) ||
+        (row.id.startsWith('brief:private:') && !prefs.briefDetails)
+      )
         finish(owner, jid, row.id, 'cancelled');
   })();
   return true;
@@ -217,8 +225,86 @@ const words: Row = {
   reminder: '延期复核已到期',
   weekly: '每周复盘已生成',
 };
+function deliveryClock(timeZone: string, now: number) {
+  const dates = new Intl.DateTimeFormat('sv-SE', { timeZone });
+  const [hour, minute] = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hourCycle: 'h23',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+    .format(now)
+    .split(':')
+    .map(Number);
+  const day = dates.format(now);
+  return {
+    hour,
+    minute,
+    day,
+    isToday: (at: number) => dates.format(at) === day,
+  };
+}
+
+function isQuiet(p: Row, hour: number) {
+  return p.quietFrom < p.quietTo
+    ? hour >= p.quietFrom && hour < p.quietTo
+    : p.quietFrom > p.quietTo && (hour >= p.quietFrom || hour < p.quietTo);
+}
+
+// On a late restart only the most recent scheduled edition is still relevant.
+function dueEdition(cfg: Row, minutes: number): BriefMode | undefined {
+  const morning = cfg.dailyHour * 60 + cfg.dailyMinute;
+  const close = cfg.closeHour * 60 + cfg.closeMinute;
+  if (
+    cfg.closeEnabled &&
+    minutes >= close &&
+    (minutes < morning || close >= morning)
+  )
+    return 'close';
+  if (minutes >= morning) return 'morning';
+}
+
+async function scheduleBrief(
+  owner: string,
+  s: Row,
+  cfg: Row,
+  clock: ReturnType<typeof deliveryClock>,
+) {
+  const mode = dueEdition(cfg, clock.hour * 60 + clock.minute);
+  if (!mode || isQuiet(s.preferences, clock.hour)) return;
+  const marker = mode === 'morning' ? 'brief' : 'closeBrief';
+  const last = get(owner, marker)?.day;
+  if (last === clock.day || (typeof last === 'number' && clock.isToday(last)))
+    return;
+  const digest = await buildBrief(owner, mode, cfg.timezone, s);
+  const current = settings(owner);
+  const ready = deliveryClock(current.timezone, Date.now());
+  if (
+    current.timezone !== cfg.timezone ||
+    ready.day !== clock.day ||
+    dueEdition(current, ready.hour * 60 + ready.minute) !== mode
+  )
+    return;
+  db().transaction(() => {
+    for (const r of list(owner, 'route', 100)) {
+      if (!r.brief || !valid(owner, r.jid)) continue;
+      const id =
+        (r.briefDetails ? 'brief:private:' : 'brief:') + mode + ':' + clock.day;
+      enqueue(
+        owner,
+        id,
+        'brief',
+        r.briefDetails ? digest.text : digest.publicText,
+        r.jid,
+      );
+    }
+    put(owner, marker, { day: clock.day });
+  })();
+}
+
 let working = false,
-  previous = 0;
+  previous = 0,
+  lastReview = 0;
 export async function pumpFinMate() {
   if (working || !online() || isDemoOpenEnabled()) return;
   working = true;
@@ -229,13 +315,6 @@ export async function pumpFinMate() {
       now = Date.now(),
       cfg = settings(owner),
       p = s.preferences;
-    const hour = new Date().getHours(),
-      minute = new Date().getMinutes();
-    const quiet =
-      p.quietFrom < p.quietTo
-        ? hour >= p.quietFrom && hour < p.quietTo
-        : p.quietFrom > p.quietTo && (hour >= p.quietFrom || hour < p.quietTo);
-    const since = new Date().setHours(0, 0, 0, 0);
     const routes = list(owner, 'route', 100);
     for (const r of routes) {
       for (const d of s.deliveries) {
@@ -269,16 +348,21 @@ export async function pumpFinMate() {
     }
     for (const item of s.rules)
       if (get(owner, 'goalRequest', item.id)) syncGoal(owner, item);
-    if (
-      !quiet &&
-      routes.some((r) => r.brief) &&
-      hour * 60 + minute >= cfg.dailyHour * 60 + cfg.dailyMinute &&
-      get(owner, 'brief')?.day !== since
-    ) {
-      const digest = await brief(owner);
-      enqueue(owner, 'brief:' + since, 'brief', digest.text);
-      put(owner, 'brief', { day: since });
+    if (now - previous >= 60000) {
+      previous = now;
+      await refreshMarks(owner);
     }
+    if (now - lastReview >= 15 * 60000) {
+      lastReview = now;
+      await refreshTheses(owner, {}, s.rules);
+    }
+    if (routes.some((r) => r.brief))
+      await scheduleBrief(
+        owner,
+        s,
+        cfg,
+        deliveryClock(cfg.timezone, Date.now()),
+      );
     const database = db();
     database
       .prepare(
@@ -291,9 +375,17 @@ export async function pumpFinMate() {
       )
       .all(owner) as Row[];
     for (const x of todo) {
+      const current = settings(owner);
+      const clock = deliveryClock(current.timezone, Date.now());
+      const { hour, minute } = clock;
       const r = valid(owner, x.channel);
       const stale =
-        (x.kind === 'brief' && x.at < since) ||
+        (x.kind === 'brief' &&
+          (!clock.isToday(x.at) ||
+            (x.id.startsWith('brief:private:') && !r?.briefDetails) ||
+            !x.id.endsWith(
+              ':' + dueEdition(current, hour * 60 + minute) + ':' + clock.day,
+            ))) ||
         (x.id.startsWith('event:') &&
           !s.deliveries.some(
             (d: Row) =>
@@ -316,12 +408,18 @@ export async function pumpFinMate() {
         continue;
       }
       if (x.kind !== 'share') {
-        const sent = database
+        if (isQuiet(p, hour)) continue;
+        // Compare calendar dates, not 24-hour windows: DST days may have 23 or 25 hours.
+        const attempts = database
           .prepare(
-            "SELECT count(*) n FROM fm_notifications WHERE owner=? AND channel=? AND status IN ('sent','unknown','sending') AND changed>=? AND kind<>'share'",
+            "SELECT changed FROM fm_notifications WHERE owner=? AND channel=? AND status IN ('sent','unknown','sending') AND changed>=? AND kind<>'share'",
           )
-          .get(owner, x.channel, since) as Row;
-        if (quiet || sent.n >= p.dailyLimit) continue;
+          .all(owner, x.channel, Date.now() - 2 * 86400000) as Row[];
+        if (
+          attempts.filter((a) => clock.isToday(a.changed)).length >=
+          p.dailyLimit
+        )
+          continue;
       }
       if (!target(owner, x.channel)?.available) continue;
       finish(owner, x.channel, x.id, 'sending');
@@ -332,10 +430,6 @@ export async function pumpFinMate() {
       } catch {
         finish(owner, x.channel, x.id, 'unknown');
       }
-    }
-    if (now - previous >= 60000) {
-      previous = now;
-      await refreshMarks(owner);
     }
   } finally {
     working = false;

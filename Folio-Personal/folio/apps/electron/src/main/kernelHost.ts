@@ -161,6 +161,7 @@ import {
   type ShareCard,
   type StreamReplayResult,
   type WatchlistQuote,
+  INJECTION_DEFENSE_RULES,
   withDemoDataFallback,
 } from '@finagent/shared';
 import {
@@ -189,7 +190,7 @@ import {
 } from '@finagent/shared/diagnostics';
 import { CredentialStore, redactSecrets } from './credentialStore.ts';
 import { PersonalService } from './personal/service.ts';
-import { executeLongBridge } from '@finagent/longbridge-tools';
+import { executeLongBridge, validateSymbol } from '@finagent/longbridge-tools';
 
 /** Renderer-facing mirror of the Connections IPC contract (ui/client/connections.ts). */
 interface ConnectionEntry {
@@ -697,6 +698,32 @@ export class AgentKernelHost {
     return this.marketData.getFinancialReport(symbol, 'IS', 'qf');
   }
 
+  async finmateEvents(input: unknown, start: unknown, end: unknown) {
+    const day = /^\d{4}-\d{2}-\d{2}$/;
+    if (
+      !Array.isArray(input) || !input.length || input.length > 10 ||
+      !input.every(s => typeof s === 'string') ||
+      typeof start !== 'string' || !day.test(start) || typeof end !== 'string' || !day.test(end)
+    ) throw Error('日历参数无效');
+    const symbols = input.filter(validateSymbol);
+    const skipped = input.length - symbols.length;
+    if (!symbols.length) return { financial: null, dividend: null, skipped };
+    const read = async (eventType: 'financial' | 'dividend') => {
+      const events = await this.marketData.getCalendarEvents({ eventType, symbols, start, end });
+      return events
+        .filter(e => symbols.includes(e.symbol))
+        .map(({ symbol, date, localDate, activityType, content }) => ({
+          symbol, date, localDate, activityType, content: content?.slice(0, 120),
+        }));
+    };
+    // A failed dividend lookup must not discard available earnings dates.
+    const [financial, dividend] = await Promise.all([
+      read('financial').catch(() => null),
+      read('dividend').catch(() => null),
+    ]);
+    return { financial, dividend, skipped };
+  }
+
   getPortfolio() {
     return this.marketData.getPortfolio();
   }
@@ -981,6 +1008,15 @@ export class AgentKernelHost {
       // Recovery-linked sessions retain their trace and run history.
       if (!recovery) await this.kernel.deleteSession(session.id).catch(() => undefined);
     }
+  }
+
+  async finmateDebateRole(prompt: unknown): Promise<string> {
+    if (typeof prompt !== 'string' || prompt.length > 16000) throw Error('无效的辩论材料');
+    // Pi's checkpoint synthesis guard disables all tools for this isolated run.
+    return this.runAgentPrompt(
+      ['[FOLIO_CHECKPOINT_SYNTHESIS_V1]', INJECTION_DEFENSE_RULES, prompt].join('\n'),
+      AbortSignal.timeout(115000)
+    );
   }
 
   private runResearchSynthesis = async (

@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { kernel, personal } from './kernel.js';
+import { buildBrief } from './briefs.js';
+import { parseThesis, recordPlan } from './theses.js';
 import { get, put, settings, type Row } from './store.js';
 import {
   bars,
@@ -97,6 +99,7 @@ export function describe(r: Row) {
   );
 }
 export async function savePlan(owner: string, args: Row) {
+  if (args.thesis !== undefined) parseThesis(args.thesis);
   const r = args.rule,
     rule = { ...r, symbol: symbolOf(r.symbol), autoResearch: false };
   if (rule.metric === 'weight' && settings(owner).analysisId)
@@ -125,6 +128,7 @@ export async function savePlan(owner: string, args: Row) {
   if (item) {
     put(owner, 'goalRequest', { ruleId: item.id }, item.id);
     linked = syncGoal(owner, item);
+    await recordPlan(owner, item, args.thesis);
   }
   return { linked, id: item?.id };
 }
@@ -295,6 +299,30 @@ export async function ask(
           describe(draft) + '。' + (draft.note || '确认前不会创建任务。'),
         draft,
       });
+    } else if (
+      /简报|晨报|盘后复盘/.test(text) ||
+      (/今天|今日/.test(text) &&
+        !syms.length &&
+        !trading &&
+        !replay &&
+        !/周报|周复盘|上周|计划|提醒|跟踪|待复核|记忆|偏好/.test(text))
+    ) {
+      const summary = await buildBrief(
+        owner,
+        /盘后/.test(text) ? 'close' : 'morning',
+        undefined,
+        snap,
+      );
+      Object.assign(turn, {
+        kind: 'brief',
+        title: /盘后/.test(text) ? '盘后复盘' : '每日晨报',
+        summary:
+          source === 'web' || source === '本机'
+            ? summary.text
+            : summary.publicText,
+        quotes: summary.quotes,
+        symbols: [],
+      });
     } else if (trading || replay) {
       const paper = accountView(owner, replay ? 'replay' : 'paper');
       paper.orders = paper.orders.slice(0, 20);
@@ -351,15 +379,6 @@ export async function ask(
         [context.focus, context.constraints, ...recent.map((m: Row) => m.body)]
           .filter(Boolean)
           .join('\n') || '可在偏好设置中添加关注方向与约束。';
-    } else if (/简报/.test(text) || (/今天|今日/.test(text) && !syms.length)) {
-      const summary = await brief(owner);
-      Object.assign(turn, {
-        kind: 'brief',
-        title: '自选简报',
-        summary: summary.text,
-        quotes: summary.quotes,
-        symbols: [],
-      });
     } else if (syms.length || allocation || /行情|财报|走势/.test(text)) {
       if (!syms.length && !allocation) syms = settings(owner).watch.slice(0, 1);
       if (cash || (!selection.length && /集中|整体配置|所有持仓/.test(text)))
@@ -556,34 +575,4 @@ export async function ask(
   } finally {
     locked.delete(owner);
   }
-}
-export async function brief(owner: string) {
-  const watch: string[] = settings(owner).watch.slice(0, 8),
-    s = await personal(owner);
-  const values = await Promise.allSettled(
-    watch.map((symbol) => quote(owner, symbol)),
-  );
-  const quotes: Row[] = values.map((v, i) =>
-    v.status === 'fulfilled'
-      ? v.value
-      : { symbol: watch[i], price: null, move: null },
-  );
-  return {
-    quotes,
-    text: [
-      `自选 ${watch.length} 项，${s.reviews.filter((r: Row) => r.state === 'open').length} 项待复核。`,
-      ...quotes.map(
-        (q: Row) =>
-          q.symbol +
-          ' ' +
-          (q.price == null
-            ? '无报价'
-            : fmt(q.price) +
-              '　' +
-              fmt(q.move) +
-              '%' +
-              (q.stale ? '（过期）' : '')),
-      ),
-    ].join('\n'),
-  };
 }

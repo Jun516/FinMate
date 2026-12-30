@@ -1,0 +1,131 @@
+.fmCalendar > .sp {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.fmCalendarBar {
+  margin-top: 12px;
+}
+.fmCalDemo {
+  color: var(--ink);
+  background: var(--sand);
+  border-radius: 6px;
+  padding: 4px 7px;
+}
+.fmCalLayout {
+  display: grid;
+  grid-template-columns: minmax(245px, 30%) minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 18px;
+}
+.fmCalDays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.fmCalDays small {
+  padding-bottom: 6px;
+  color: var(--gray);
+}
+.fmCalDays button {
+  flex-direction: column;
+  height: 40px;
+  gap: 3px;
+  border-radius: 9px;
+  color: var(--pine);
+  background: var(--soft);
+  font-size: 13px;
+  font-weight: 650;
+}
+.fmCalDays button:disabled {
+  background: transparent;
+  color: var(--gray);
+  opacity: 1;
+  font-weight: 400;
+}
+.fmCalDays button[aria-current] {
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+.fmCalDays button:is(:hover:enabled, [aria-pressed='true']) {
+  box-shadow: inset 0 0 0 2px var(--pine);
+}
+.fmCalDays button span,
+.fmCalLegend {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  min-height: 5px;
+}
+.fmCalLegend {
+  color: var(--gray);
+  font-size: 12px;
+  margin-top: 12px;
+}
+.fmCalendar i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+}
+.fmCalLegend i {
+  margin: 0 4px 0 12px;
+}
+.fmCalendar i.exDividend {
+  background: var(--orange);
+}
+.fmCalList {
+  max-height: 254px;
+  overflow-y: auto;
+  margin: 8px 0;
+}
+.fmCalList button:not(.plain) {
+  display: grid;
+  grid-template-columns: 48px auto minmax(130px, 1fr) minmax(0, 1.2fr) 20px;
+  gap: 12px;
+  text-align: left;
+  font-size: 14px;
+  width: 100%;
+  min-height: 53px;
+  padding: 9px 6px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.fmCalList button:not(.plain):hover {
+  background: var(--paper);
+}
+.fmCalList time {
+  font-variant-numeric: tabular-nums;
+}
+.fmCalList .fmCalKind {
+  background: var(--soft);
+  color: var(--pine);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.fmCalList .fmCalKind.exDividend {
+  color: var(--ink);
+  background: var(--sand);
+}
+.fmCalDetail {
+  font-size: 13px;
+}
+@media (max-width: 880px) {
+  .fmCalLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (max-width: 560px) {
+  .fmCalList button:not(.plain) {
+    grid-template-columns: 41px auto minmax(0, 1fr) 16px;
+    gap: 6px;
+    padding-inline: 0;
+  }
+  .fmCalDetail {
+    grid-column: 2 / 5;
+    grid-row: 2;
+  }
+}

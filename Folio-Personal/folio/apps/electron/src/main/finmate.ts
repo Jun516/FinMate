@@ -107,6 +107,10 @@ export async function serveFinMate(host: AgentKernelHost, profile: string) {
       }
       case 'valuation':
         return host.getCalcIndex(symbol);
+      case 'events':
+        return host.finmateEvents(args.symbols, args.start, args.end);
+      case 'debateRole':
+        return host.finmateDebateRole(args.prompt);
       case 'statement':
         return host.finmateStatement(symbol);
       case 'quote':

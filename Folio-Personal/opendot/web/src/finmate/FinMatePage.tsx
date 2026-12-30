@@ -28,6 +28,9 @@ import allocationStyles from './allocation.css?inline';
 import csvStyles from './trade-csv.css?inline';
 import mcpStyles from './financial-mcp.css?inline';
 import debateStyles from './debate.css?inline';
+import calendarStyles from './calendar.css?inline';
+import thesisStyles from './thesis-review.css?inline';
+import briefStyles from './briefs.css?inline';
 import alps from './alps.png';
 import chip from './silicon.png';
 
@@ -49,6 +52,9 @@ const css =
     wealthStyles,
     mcpStyles,
     debateStyles,
+    calendarStyles,
+    thesisStyles,
+    briefStyles,
   ].join('\n');
 const views = {
   today: Today,

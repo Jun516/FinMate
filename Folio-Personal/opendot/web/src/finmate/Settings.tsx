@@ -10,6 +10,7 @@ import {
   Field,
   Tabs,
   Title,
+  call,
   useMate,
   useRead,
   type Data,
@@ -405,6 +406,125 @@ export function Accounts() {
     </Dialog>
   );
 }
+function BriefPreferences({
+  v,
+  edit,
+}: {
+  v: Data;
+  edit: (value: Data) => void;
+}) {
+  const { state, zen } = useMate();
+  const [loading, setLoading] = useState(''),
+    [preview, show] = useState<{ zone: string; text: string }>();
+  const [timezones] = useState(() =>
+    Array.from(
+      new Set([
+        v.timezone,
+        'Asia/Shanghai',
+        'Asia/Hong_Kong',
+        'Asia/Tokyo',
+        'America/New_York',
+        'America/Los_Angeles',
+        'Europe/London',
+        'UTC',
+        ...(Intl.supportedValuesOf?.('timeZone') ?? []),
+      ]),
+    ),
+  );
+  const subscribed = state.channels.filter((c: Data) => c.route?.brief).length;
+  const time = (key: 'daily' | 'close', label: string) => {
+    const h = key + 'Hour',
+      m = key + 'Minute';
+    return (
+      <Field label={label}>
+        <input
+          type="time"
+          disabled={key === 'close' && !v.closeEnabled}
+          required
+          value={[v[h], v[m]].map((n) => String(n).padStart(2, '0')).join(':')}
+          onChange={(event) => {
+            if (!event.target.value) return;
+            const [hour, minute] = event.target.value.split(':').map(Number);
+            edit({ ...v, [h]: hour, [m]: minute });
+          }}
+        />
+      </Field>
+    );
+  };
+  async function read(mode: 'morning' | 'close') {
+    setLoading(mode);
+    show(undefined);
+    try {
+      const result = await call('brief', { mode, timezone: v.timezone });
+      show({ zone: v.timezone, text: result.text });
+    } catch (e) {
+      show({ zone: v.timezone, text: (e as Error).message });
+    } finally {
+      setLoading('');
+    }
+  }
+  return (
+    <section className="settingCard fmBriefPrefs stack g12">
+      <Title extra={<small>{subscribed} 个私聊已订阅</small>}>定时简报</Title>
+      <Field label="简报、日历与渠道静默时区">
+        <select
+          value={v.timezone}
+          onChange={(e) => edit({ ...v, timezone: e.target.value })}
+        >
+          {timezones.map((zone) => (
+            <option key={zone} value={zone}>
+              {zone}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <div className="row">
+        {time('daily', '每日晨报')}
+        {time('close', '盘后复盘')}
+      </div>
+      <label>
+        <input
+          type="checkbox"
+          checked={v.closeEnabled}
+          onChange={(e) => edit({ ...v, closeEnabled: e.target.checked })}
+        />{' '}
+        每天加发盘后复盘
+      </label>
+      <small>
+        默认使用本机时区。保存后按所选时区每日投递，请在「消息渠道」开启每日简报。持仓相关事件和模拟盈亏需在私聊单独授权。
+      </small>
+      {zen ? (
+        <small>隐私模式下已隐藏简报预览。</small>
+      ) : (
+        <>
+          <div className="row">
+            <Btn
+              icon="Sunrise"
+              kind="subbtn sm"
+              disabled={!!loading}
+              on={() => read('morning')}
+            >
+              {loading === 'morning' ? '汇总中…' : '预览今日晨报'}
+            </Btn>
+            <Btn
+              icon="LineChart"
+              kind="linebtn sm"
+              disabled={!!loading}
+              on={() => read('close')}
+            >
+              {loading === 'close' ? '汇总中…' : '预览盘后复盘'}
+            </Btn>
+          </div>
+          <small>预览完整内容，仅在本机显示，不会推送。</small>
+          {preview && preview.zone === v.timezone && (
+            <pre role="status">{preview.text}</pre>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 export function Preferences() {
   const { state, dialog, run, busy, close, open } = useMate(),
     [tab, set] = useState<number>(dialog?.tab || 0);
@@ -414,6 +534,10 @@ export function Preferences() {
     limit: dialog?.limit ?? state.settings.limit,
   });
   const logout = useAuthStore((s) => s.logout);
+  const duplicateTime =
+    v.closeEnabled &&
+    v.dailyHour === v.closeHour &&
+    v.dailyMinute === v.closeMinute;
   const field = (key: string, label: string, max: number, min = 0) => (
     <Field key={key} label={label}>
       <input
@@ -439,7 +563,11 @@ export function Preferences() {
           className="stack g12 sectionGap"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await run('preferences', v, '投资偏好已更新')) close();
+            if (
+              !duplicateTime &&
+              (await run('preferences', v, '投资偏好已更新'))
+            )
+              close();
           }}
         >
           {Object.entries({
@@ -456,13 +584,16 @@ export function Preferences() {
           ))}
           {field('limit', '单股仓位参考线 %', 100, 0.01)}
           <small>仅用于分析和新建草稿，不会自行改变已确认的提醒。</small>
+          {field('lossThreshold', '连续失效提醒阈值（条）', 20, 1)}
+          <BriefPreferences v={v} edit={edit} />
+          {duplicateTime && (
+            <small className="neg" role="alert">
+              晨报和盘后复盘请设置不同的投递时间。
+            </small>
+          )}
           <div className="row">
             {field('quietFrom', '静默起点（时）', 23)}
             {field('quietTo', '静默终点（时）', 23)}
-          </div>
-          <div className="row">
-            {field('dailyHour', '简报（时）', 23)}
-            {field('dailyMinute', '简报（分）', 59)}
           </div>
           <div className="row">
             {field('dailyLimit', '每日通知上限', 25)}
@@ -510,7 +641,7 @@ export function Preferences() {
             />{' '}
             本机桌面通知
           </label>
-          <button disabled={busy} className="action">
+          <button disabled={busy || duplicateTime} className="action">
             保存偏好
           </button>
         </form>

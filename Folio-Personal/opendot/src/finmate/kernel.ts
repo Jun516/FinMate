@@ -42,7 +42,9 @@ export async function kernel<T = any>(
     },
     body,
     redirect: 'error',
-    signal: AbortSignal.timeout(op === 'grant' ? 120000 : 65000),
+    signal: AbortSignal.timeout(
+      op === 'grant' || op === 'debateRole' ? 120000 : 65000,
+    ),
   }).catch(() => {
     throw Error('投研服务未响应，写入前请先刷新确认结果');
   });

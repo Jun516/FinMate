@@ -18,6 +18,8 @@ import {
 } from './client';
 import { Lines, Stress } from './Charts';
 import { WealthDashboard } from './WealthDashboard';
+import { EventCalendar } from './EventCalendar';
+import { ThesisReview } from './ThesisReview';
 
 export function SymbolPicker() {
   const { symbol, go, page, state, notice } = useMate();
@@ -346,6 +348,7 @@ export function Today() {
         </section>
       </div>
       <Watchlist />
+      <EventCalendar />
     </>
   );
 }
@@ -600,6 +603,7 @@ export function Research() {
           </Btn>
         </div>
       </section>
+      <ThesisReview />
       {!d ? (
         <Empty>{error || '读取研究记录与财务数据…'}</Empty>
       ) : (

@@ -1,4 +1,4 @@
-import type { DebateReport } from './debate';
+import { analysisSource, stanceLabels, type DebateReport } from './debate';
 
 const entities: Record<string, string> = {
   '&': '&amp;',
@@ -90,9 +90,9 @@ export function exportReport(report: DebateReport): void {
 <body><main>
 <header><div class="brand">FinMate<i></i></div><div class="info">深度研报　/　生成于 ${stamp.slice(0, 19).replace('T', ' ')} UTC</div></header>
 <section class="intro">
-<span class="status${report.demo ? ' sample' : ''}">${mode}</span>
+<span class="status${report.demo ? ' sample' : ''}">${analysisSource(report)} · ${mode}</span>
 <h1>${esc(report.name)} <small>${esc(report.symbol)}</small></h1>
-<p class="lead">${esc(report.summary)}</p>
+<p class="lead">${report.judge ? '风控裁决 · ' + stanceLabels[report.judge.stance] + '　' + esc(report.judge.summary) : esc(report.summary)}</p>
 </section>
 <h2><b>01</b>行情与财务快照</h2>
 <div class="grid">${counters || '当前没有可核对的数据。'}</div>
@@ -101,6 +101,13 @@ export function exportReport(report: DebateReport): void {
 <article class="bear"><h3>看空依据</h3>${items(report.bear)}</article></div>
 <h2><b>03</b>相互质疑</h2>
 <div class="note">${items(report.challenge)}</div>
+${
+  report.judge
+    ? `<article><h3>风控裁决 · ${stanceLabels[report.judge.stance]}</h3>
+<p>${esc(report.summary)}</p><p>关键风险　${esc(report.judge.risk)}</p>
+<p>下一步核查　${esc(report.judge.check)}</p></article>`
+    : ''
+}
 <h2><b>04</b>跟踪指标草稿</h2>
 ${plans}
 <p class="info">阈值仅供复核。导出报告不会创建跟踪计划，也不会触发交易。</p>
@@ -108,7 +115,7 @@ ${plans}
 <div class="grid split">
 <article><h3>来源与时间</h3>${items(report.sources.length ? report.sources : ['快照未附来源信息。'])}</article>
 <article><h3>待核信息</h3>${items(report.issues.length ? report.issues : ['当前快照未标记额外缺口，引用前仍需核对原始披露。'])}</article></div>
-<footer><p>本报告由 FinMate 根据单次快照和预设规则在本地生成，保存后不会自动更新。情景推算仅用于比较假设，不构成投资建议、收益承诺或买卖指令。</p><span>FinMate　/　${identity}</span></footer>
+<footer><p>${report.judge ? '多空论据与裁决由模型生成，可能有误。跟踪指标草稿由本地规则生成。' : '多空论据由本地规则生成。'}本报告保存后不会自动更新。情景推算仅用于比较假设，不构成投资建议、收益承诺或买卖指令。</p><span>FinMate　/　${identity}</span></footer>
 </main></body></html>`;
   const url = URL.createObjectURL(
     new Blob([html], { type: 'text/html;charset=utf-8' }),

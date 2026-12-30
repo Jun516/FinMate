@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import {
   Art,
   Btn,
@@ -19,7 +19,10 @@ import {
 } from './client';
 import { Lines } from './Charts';
 import { Preferences, NativeSettings, Accounts } from './Settings';
-import { DebatePanel } from './DebatePanel';
+import { ThesisFields, defaultTerms, type ThesisTerms } from './ThesisFields';
+const DebatePanel = lazy(() =>
+  import('./DebatePanel').then(({ DebatePanel }) => ({ default: DebatePanel })),
+);
 const providers: Record<string, string> = {
   feishu: '飞书',
   qq: 'QQ',
@@ -30,6 +33,7 @@ const events: Record<string, string> = {
   trade: '模拟成交与回放提醒',
   weekly: '每周复盘',
   brief: '每日简报',
+  briefDetails: '简报含持仓事件和模拟盈亏',
   reply: '私聊问答与确认',
 };
 const delivery: Record<string, string> = {
@@ -42,6 +46,7 @@ const delivery: Record<string, string> = {
 const accountDefaults = {
   risk: false,
   brief: false,
+  briefDetails: false,
   trade: false,
   weekly: false,
   reply: false,
@@ -52,7 +57,7 @@ const Box = ({ id }: { id: string }) => (
   </span>
 );
 export function Channels() {
-  const { state, open, run, busy, go } = useMate(),
+  const { state, open, run, busy, go, zen } = useMate(),
     [active, pick] = useState('feishu'),
     [selected, set] = useState(''),
     [msg, edit] = useState('');
@@ -61,6 +66,10 @@ export function Channels() {
     entry = accounts.find((c) => c.jid === selected) || accounts[0];
   const room = entry?.route,
     chat: Data[] = state.chat.filter((x: Data) => x.jid === entry?.jid);
+  const briefTime = (prefix: 'daily' | 'close') =>
+    ['Hour', 'Minute']
+      .map((unit) => String(state.settings[prefix + unit]).padStart(2, '0'))
+      .join(':');
   const history = useRef<HTMLDivElement>(null),
     name = providers[active];
   useEffect(() => {
@@ -73,6 +82,7 @@ export function Channels() {
   };
   const change = (key: string, value: boolean) => {
     const data = { ...prefs, [key]: value, enabled: true, jid: entry.jid };
+    if (key === 'brief' && !value) data.briefDetails = false;
     if (value)
       open('route', {
         data,
@@ -83,8 +93,10 @@ export function Channels() {
             : key === 'trade'
               ? '将发送模拟成交的标的、数量、价格和历史回放提醒。'
               : key === 'brief'
-                ? '简报会包含自选标的、报价和待复核数量。'
-                : '将按你的静默时段及每日限额投递。',
+                ? '简报会包含自选报价、相关事件、待复核与待验证数量。发送时刻可在投资偏好中调整。'
+                : key === 'briefDetails'
+                  ? '同意在本私聊接收模拟盘持仓相关事件、模拟盈亏及待验证标的与方向。需同时开启每日简报。'
+                  : '将按你的静默时段及每日限额投递。',
       });
     else void run('route', data, '已关闭该通知');
   };
@@ -176,7 +188,7 @@ export function Channels() {
                 {Object.keys(events).map((k) => (
                   <button
                     key={k}
-                    disabled={busy}
+                    disabled={busy || (k === 'briefDetails' && !room?.brief)}
                     className="route row"
                     role="switch"
                     aria-checked={!!room?.[k]}
@@ -184,7 +196,7 @@ export function Channels() {
                   >
                     <I
                       name={
-                        k === 'brief'
+                        k === 'brief' || k === 'briefDetails'
                           ? 'Sunrise'
                           : k === 'weekly'
                             ? 'CalendarClock'
@@ -196,11 +208,17 @@ export function Channels() {
                       }
                     />
                     {events[k]}
-                    <span className="push s13 muted">
+                    <span
+                      className="push s13 muted"
+                      title={
+                        k === 'brief' ? state.settings.timezone : undefined
+                      }
+                    >
                       {k === 'brief'
-                        ? state.settings.dailyHour +
-                          ':' +
-                          String(state.settings.dailyMinute).padStart(2, '0')
+                        ? briefTime('daily') +
+                          (state.settings.closeEnabled
+                            ? ' / ' + briefTime('close')
+                            : '')
                         : ''}
                     </span>
                     <i className="toggle" />
@@ -257,7 +275,7 @@ export function Channels() {
                           <b>{v.source}</b>
                           <small>{date(v.at, true)}</small>
                         </div>
-                        <p>{v.text}</p>
+                        <p>{zen ? 'Zen 模式已隐藏消息内容' : v.text}</p>
                         {v.thread && (
                           <Btn on={() => go('ask', v.thread)}>
                             查看对应分析
@@ -268,7 +286,7 @@ export function Channels() {
                     </div>
                   ) : (
                     <div key={v.id} className="sent">
-                      {v.text}
+                      {zen ? 'Zen 模式已隐藏消息内容' : v.text}
                     </div>
                   ),
                 )}
@@ -591,10 +609,22 @@ function RuleForm({ d }: { d: Data }) {
   function update(k: string, x: any) {
     set({ ...r, [k]: x });
   }
+  const [chosenTerms, chooseTerms] = useState<ThesisTerms | undefined>(
+    state.terms?.[d.item?.id],
+  );
+  const terms: ThesisTerms = chosenTerms ?? {
+    ...defaultTerms,
+    direction:
+      ['price', 'move'].includes(r.metric) &&
+      (['lt', 'lte'].includes(r.operator) || +r.threshold < 0)
+        ? 'down'
+        : 'up',
+  };
   const submit = async () => {
     const result = await run('rule', {
       id: d.item?.id,
       version: v?.number,
+      thesis: terms,
       rule: {
         ...r,
         threshold: Number(r.threshold),
@@ -739,6 +769,11 @@ function RuleForm({ d }: { d: Data }) {
             onChange={(e) => update('hypothesis', e.target.value)}
           />
         </Field>
+        <ThesisFields terms={terms} onChange={chooseTerms} />
+        <p className="s13">
+          按首个有效报价记录判断，目标与止损仅用于研究室复盘。
+          {v && '修改后将记录新版本，保留原判断。'}
+        </p>
         <label>
           <input
             type="checkbox"
@@ -1090,24 +1125,37 @@ function ReplayAlert({ d }: { d: Data }) {
   );
 }
 function Brief() {
-  const { run } = useMate(),
+  const { run, zen, state } = useMate(),
     [text, set] = useState(''),
     [loading, start] = useState(false);
   return (
-    <Dialog title="今日自选简报">
-      <p className="pre">{text || '按自选清单查询报价，并汇总待复核事项。'}</p>
-      <Btn
-        disabled={loading}
-        kind="action"
-        on={async () => {
-          start(true);
-          const v = await run('brief');
-          if (v) set(v.text);
-          start(false);
-        }}
-      >
-        {loading ? '正在取数…' : '获取简报'}
-      </Btn>
+    <Dialog title="今日简报">
+      <p className="pre">
+        {zen
+          ? 'Zen 隐私模式已隐藏简报。'
+          : text || '汇总自选涨跌、近期事件、待验证判断和模拟盘盈亏。'}
+      </p>
+      <p className="s13 muted">
+        {state.settings.timezone} · 仅预览，不发送到消息渠道
+      </p>
+      <div className="row wrap">
+        {(['morning', 'close'] as const).map((mode) => (
+          <Btn
+            key={mode}
+            disabled={loading || zen}
+            kind={mode === 'morning' ? 'action' : 'linebtn'}
+            on={async () => {
+              start(true);
+              const v = await run('brief', { mode });
+              if (v) set(v.text);
+              start(false);
+            }}
+          >
+            {mode === 'morning' ? '每日晨报' : '盘后复盘'}
+          </Btn>
+        ))}
+        {loading && <span role="status">正在取数…</span>}
+      </div>
     </Dialog>
   );
 }
@@ -1124,7 +1172,13 @@ export function Modals() {
   };
   switch (d.name) {
     case 'debate':
-      return <DebatePanel symbol={d.symbol} />;
+      return (
+        <Suspense
+          fallback={<Dialog title="深度研报">正在加载辩论面板…</Dialog>}
+        >
+          <DebatePanel symbol={d.symbol} />
+        </Suspense>
+      );
     case 'provider':
     case 'channels':
       return <NativeSettings channels={d.name === 'channels'} />;

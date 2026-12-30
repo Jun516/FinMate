@@ -27,6 +27,26 @@ export type ResearchFacts = {
 
 export type DebateReport = {
   symbol: string;
+  evidence: {
+    symbol: string;
+    demo: boolean;
+    quote?: {
+      price: number;
+      move?: number | null;
+      at?: number;
+      stale: boolean;
+    };
+    pe?: number;
+    pb?: number;
+    closes: [string, number][];
+    financials: Statement[];
+  };
+  judge?: {
+    stance: 'up' | 'down' | 'observe';
+    summary: string;
+    risk: string;
+    check: string;
+  };
   name: string;
   generatedAt: number;
   demo: boolean;
@@ -494,6 +514,32 @@ export function buildDebate(
     name,
     generatedAt,
     demo,
+    evidence: {
+      symbol,
+      demo,
+      quote: quote && {
+        price: quote.price,
+        move: quote.move,
+        at: quoteTime,
+        stale: !!stale,
+      },
+      pe: finite(pe) ? pe : undefined,
+      pb: finite(pb) ? pb : undefined,
+      closes: series,
+      financials: etf
+        ? []
+        : statements
+            .slice(-8)
+            .map(({ t, period, margin, revenue, currency }) => ({
+              t,
+              period:
+                period && /^Q[1-4] \d{4}$/.test(period) ? period : undefined,
+              currency:
+                currency && /^[A-Z]{3}$/.test(currency) ? currency : undefined,
+              margin: finite(margin) ? margin : undefined,
+              revenue: finite(revenue) ? revenue : undefined,
+            })),
+    },
     summary,
     bull,
     bear,
@@ -504,3 +550,7 @@ export function buildDebate(
     issues: [...new Set(issues.filter(Boolean))],
   };
 }
+
+export const stanceLabels = { up: '偏多', down: '偏空', observe: '继续观察' };
+export const analysisSource = (report: DebateReport) =>
+  report.judge ? '真实模型 · 三轮辩论' : '本地规则';

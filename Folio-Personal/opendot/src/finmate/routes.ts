@@ -35,7 +35,17 @@ import {
   share,
   pumpFinMate,
 } from './channels.js';
-import { savePlan, syncGoal, ask, brief } from './agent.js';
+import { savePlan, syncGoal, ask } from './agent.js';
+import { buildBrief } from './briefs.js';
+import { eventCalendar } from './calendar.js';
+import { debateRound } from './model-debate.js';
+import {
+  reviewTheses,
+  refreshTheses,
+  recordDebate,
+  syncThesisPlans,
+} from './theses.js';
+import { resolveTaskTimezone } from '../personal-agent/routines/task-timezone.js';
 import {
   accountView,
   preview,
@@ -93,10 +103,28 @@ api.post('/engine', async (c) => {
 const idField = z.string().min(1).max(500);
 const symbolField = z.string().min(1).max(40);
 const modeField = z.enum(['paper', 'replay']);
+const zoneField = z
+  .string()
+  .trim()
+  .min(1)
+  .max(128)
+  .refine((zone) => {
+    try {
+      resolveTaskTimezone(zone, 'UTC');
+      return true;
+    } catch {
+      return false;
+    }
+  });
 const config = z.object({
   limit: z.number().min(0).max(100),
   dailyHour: z.number().int().min(0).max(23),
   dailyMinute: z.number().int().min(0).max(59),
+  timezone: zoneField.optional(),
+  closeEnabled: z.boolean().optional(),
+  closeHour: z.number().int().min(0).max(23).optional(),
+  closeMinute: z.number().int().min(0).max(59).optional(),
+  lossThreshold: z.number().int().min(1).max(20).optional(),
 });
 const prefs = z.object({
   horizon: z.string().max(100),
@@ -116,7 +144,19 @@ async function state(owner: string) {
   const snap = await personal(owner),
     records = history(owner);
   const goals: Row = {};
+  const terms: Row = {};
   for (const m of snap.rules) {
+    const saved = get(
+      owner,
+      'thesis',
+      'plan:' + m.id + ':' + m.versions.at(-1).number,
+    );
+    if (saved)
+      terms[m.id] = {
+        direction: saved.direction,
+        target: saved.target,
+        stop: saved.stop,
+      };
     const ref = get(owner, 'goal', m.id);
     if (ref) {
       const goal = getPersonalGoal(owner, ref.id);
@@ -132,6 +172,7 @@ async function state(owner: string) {
     bound: true,
     snap,
     goals,
+    terms,
     settings: settings(owner),
     paper: accountView(owner),
     replay: accountView(owner, 'replay'),
@@ -248,8 +289,33 @@ async function request(owner: string, op: string, a: Row, origin: string) {
     }
     case 'research':
       return kernel(owner, 'research', { symbol: symbolOf(a.symbol) });
-    case 'brief':
-      return brief(owner);
+    case 'brief': {
+      const mode = z
+        .enum(['morning', 'close'])
+        .default('morning')
+        .parse(a.mode);
+      const { text, quotes } = await buildBrief(
+        owner,
+        mode,
+        zoneField.optional().parse(a.timezone),
+      );
+      return { text, quotes };
+    }
+    case 'eventCalendar': {
+      const timezone = settings(owner).timezone;
+      return {
+        ...(await eventCalendar(owner, timezone, a.demo === true)),
+        timezone,
+      };
+    }
+    case 'modelDebate':
+      return debateRound(owner, a);
+    case 'thesisReview':
+      return reviewTheses(owner);
+    case 'thesisRefresh':
+      return refreshTheses(owner, a);
+    case 'recordDebate':
+      return recordDebate(owner, a);
     case 'ask':
       return ask(
         owner,
@@ -291,8 +357,14 @@ async function request(owner: string, op: string, a: Row, origin: string) {
       return true;
     }
     case 'preferences': {
-      const custom = config.parse(a),
+      const custom = config.parse({ ...settings(owner), ...a }),
         s = await personal(owner);
+      if (
+        custom.closeEnabled &&
+        custom.closeHour === custom.dailyHour &&
+        custom.closeMinute === custom.dailyMinute
+      )
+        throw Error('晨报与盘后复盘请设置不同的时间');
       await personal(owner, 'preferences', {
         value: { ...s.preferences, ...prefs.parse(a) },
       });
@@ -322,6 +394,7 @@ async function request(owner: string, op: string, a: Row, origin: string) {
         ])
         .parse(a.type);
       const result = await personal(owner, type, a);
+      syncThesisPlans(owner, result.rules);
       const m = result.rules.find((r: Row) => r.id === a.id);
       if (m && get(owner, 'goalRequest', m.id)) syncGoal(owner, m);
       return true;
@@ -439,6 +512,8 @@ const writes = new Set([
   'import',
   'selectAccount',
   'rule',
+  'recordDebate',
+  'thesisRefresh',
   'action',
   'preview',
   'submit',

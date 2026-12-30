@@ -188,6 +188,48 @@
   height: 36px;
   font-size: 13px;
 }
+.debateMode,
+.debateJudge,
+.debateSave {
+  padding: 14px 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.debateJudge {
+  background: var(--soft);
+  border-inline-start: 4px solid var(--pine);
+}
+.debateJudge strong,
+.debateJudge h3,
+.debateSave summary {
+  color: var(--pine);
+}
+.debateSave summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.debateSave form {
+  margin-top: 14px;
+}
+.fmThesisFields {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fmThesisFields :is(input, select),
+.fmThesisFields .fmField {
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 500px) {
+  .fmThesisFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fmThesisFields label:first-child {
+    grid-column: 1 / -1;
+  }
+}
 .debateFoot {
   background: var(--paper);
   padding: 14px 16px;

@@ -1,0 +1,166 @@
+/* Local research & thesis review */
+dialog:has(#dbReport) {
+  width: min(950px, 94vw);
+  max-width: 94vw;
+  max-height: 91dvh;
+  overscroll-behavior: contain;
+}
+dialog:has(#dbReport) .dialogHead {
+  padding: 16px 0;
+  margin-top: -16px;
+  background: var(--panel);
+  position: sticky;
+  z-index: 1;
+  top: -28px;
+  border-bottom: 1px solid var(--line);
+}
+#demoDebateReview {
+  margin: 20px auto;
+  scroll-margin-top: 24px;
+  line-height: 1.6;
+}
+.dbReport, .dbForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding-top: 8px;
+  line-height: 1.65;
+}
+.dbReport small, .dbForm small, #demoDebateReview small {
+  font-size: 13px;
+  color: var(--gray);
+}
+.dbFlex, .dbCheck, .dbSides h4 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 14px;
+}
+.dbFlex .plain {
+  min-height: 35px;
+}
+.dbTop label, .dbForm label:not(.dbCheck) {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--gray);
+  min-width: 0;
+}
+.dbTop {
+  align-items: flex-end;
+}
+.dbTop label {flex: 1 1 150px}
+.dbForm .dbFlex label {flex: 1 1 100px}
+.dbTop select, .dbForm input:not([type=checkbox]), .dbForm textarea {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 15px;
+  width: 100%;
+  min-height: 40px;
+  max-width: none;
+  text-align: left;
+  resize: vertical;
+}
+.dbCheck input {accent-color: var(--mint); width:16px; height:16px}
+.dbReport :disabled {cursor: wait; opacity: .5}
+.dbFacts {
+  background: var(--paper);
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 15px;
+  padding: 16px 20px;
+  font-size: 13px;
+  color: var(--gray);
+}
+#demoDebateReview .dbFacts {margin: 18px 0 10px}
+.dbFacts strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font: 620 18px/1.5 var(--num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.4px;
+}
+#demoDebateReview .dbFacts strong {font-size:24px}
+#demoDebateReview .dbFacts div:first-child strong {color:var(--pine)}
+.dbSteps, .dbSides {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+}
+.dbSteps {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dbSteps span {
+  background: var(--paper);
+  color: var(--gray);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 7px;
+  padding: 6px 3px;
+}
+.dbSteps .dbDone {background:var(--soft);color:var(--pine)}
+.dbSteps .dbNow, .dbWarning {background:var(--sand);color:var(--orange)}
+.dbWarning {padding:10px 16px;border-radius:11px;margin:10px 0}
+.dbSides section, .dbJudge {
+  --side-color:var(--green);
+  background: color-mix(in srgb,var(--side-color) 6%,var(--panel));
+  border: 1px solid color-mix(in srgb,var(--side-color) 15%,var(--line));
+  border-radius: 14px;
+  padding: 15px 18px;
+  font-size: 14px;
+}
+.dbSides section:last-child {--side-color:var(--red)}
+.dbSides h4 {color:var(--side-color);font-size:16px;gap:8px}
+.dbReport ul {margin:9px 0 0;padding-left:1.3em}
+.dbReport li+li {margin-top:5px}
+.dbReport li::marker {color:var(--side-color)}
+.dbJudge {--side-color:var(--mint);background:var(--panel)}
+.dbJudge b {color:var(--pine);display:block;margin-top:9px}
+.dbJudge p {margin:6px 0}
+.dbJudge ul {color:var(--gray)}
+#demoDebateReview p {margin:10px 0 16px;overflow-wrap:anywhere}
+.dbRecord {border-top:1px solid var(--line)}
+.dbRecord:last-of-type {border-bottom:1px solid var(--line);margin-bottom:16px}
+.dbRecord summary {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1.15fr max-content 20px;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+  padding: 13px 0;
+  cursor: pointer;
+}
+.dbRecord summary .tickerlogo {width:30px;height:30px}
+.dbRecord summary::-webkit-details-marker {display:none}
+.dbRecord summary:hover b {color:var(--pine)}
+.dbRecord[open] summary>.ic {transform:rotate(180deg)}
+.dbBody {padding:1px 16px 14px;background:var(--paper);border-radius:10px;margin-bottom:14px;font-size:14px}
+.dbBody p {white-space:pre-wrap}
+.dbBody .dbFlex + .dbFlex {margin-top:10px}
+@media(max-width:880px){
+  .dbRecord summary {grid-template-columns:1fr 1fr auto 20px}
+  .dbRecord summary small {grid-row:2;grid-column:1 / -1}
+  .dbRecord summary .num {text-align:right}
+}
+@media(max-width:680px){
+  .dbFlex {gap:8px}
+  .dbFlex .push {margin-left:0}
+  .dbTop label {flex-basis:115px}
+  .dbTop .push {flex-basis:100%}
+  .dbTop .linebtn {width:100%}
+  .dbTop select {font-size:13px;padding:7px}
+  .dbFacts {grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:10px}
+  .dbFacts strong {font-size:16px}
+  .dbSteps span {font-size:11px}
+  .dbSides {grid-template-columns:minmax(0,1fr)}
+  .dbRecord summary {grid-template-columns:1fr auto 20px;gap:6px}
+  .dbRecord summary .num {grid-column:1 / -1;grid-row:3;text-align:left}
+  .dbReport .action,.dbReport .linebtn,.dbReport .plain {font-size:13px;padding:0 9px}
+  dialog:has(#dbReport) .dialogHead {top:-20px}
+  #demoDebateReview .dbFacts strong {font-size:20px}
+}

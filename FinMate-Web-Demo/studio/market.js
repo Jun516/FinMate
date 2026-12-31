@@ -1,6 +1,6 @@
 /* One deterministic daily tape per ticker. The research snapshot stays on day zero. */
 const names=[1,3,4,0,5], close0=[548.7,142.68,1,213.45,469.72,517.39], lastDay=1370, forwardDays=60;
-const round2=n=>Math.round(n*100)/100, usd=n=>'$'+money(n), signed=n=>n<0?'neg':'pos';
+const round2=n=>Math.round(n*100)/100, usd=n=>S.hidden?'••••':'$'+money(n), signed=n=>n<0?'neg':'pos';
 const sessionDates=(()=>{
  const a=[],d=new Date('2026-06-17T00:00:00Z');
  for(let i=0;i<=lastDay+forwardDays;i++) {
@@ -25,7 +25,7 @@ function tape(id){
  return series
 }
 const prices=Object.fromEntries(names.map(i=>[i,tape(i)]));
-function newBook(){return {id:1,day:0,span:0,zoom:1,ma:[true,true,true],indicator:0,qty:10,side:0,limit:0,price:close0[1],cash:100000,positions:{},orders:[],ledger:0,alerts:{}}}
+function newBook(){return {id:1,day:0,span:0,horizon:2,line:false,ma:[true,true,true],indicator:0,qty:10,side:0,limit:0,price:close0[1],cash:100000,positions:{},orders:[],ledger:0,alerts:{}}}
 let book=newBook();
 const quote=i=>prices[i][lastDay+book.day], shares=i=>book.positions[i]?.qty||0;
 const marketValue=()=>round2(names.reduce((s,i)=>s+shares(i)*quote(i).c,0));
@@ -41,6 +41,9 @@ function barsFor(id,period,day){
   if(a&&a.group===group){a.c=b.c;a.h=Math.max(b.h,a.h);a.l=Math.min(b.l,a.l);a.date=b.date;a.v+=b.v}
   else out.push({...b,group});
  }
+ return indicators(out)
+}
+function indicators(out){
  let fast=out[0].c,slow=fast,signal=0;
  out.forEach((b,i)=>{
   fast+=(b.c-fast)*2/13;slow+=(b.c-slow)*2/27;b.dif=fast-slow;
@@ -53,79 +56,22 @@ const maColors=['#d57a25','#6976ca','#2586a5'];
 function chartArea(id,mini=false,day=book.day){
  return `<div class="candleBox ${mini?'compactK':''}" data-id="${id}" data-day="${day}"><div class="ohlc num"></div><div class="kplot" tabindex="0" role="group" aria-label="模拟 K 线，用方向键查看每期行情"></div></div>`
 }
-function drawCandles(box){
- const mini=box.classList.contains('compactK'),el=box.querySelector('.kplot'),legend=box.querySelector('.ohlc');
- const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
- const index=Number(box.dataset.id),day=Number(box.dataset.day),period=mini?0:book.span;
- const tape=barsFor(index,period,day),num=mini?32:Math.floor((w-48)/[18,12,8,5][book.zoom]);
- const bars=tape.slice(-Math.max(12,num)),n=bars.length,xEnd=w-(mini?42:54),step=xEnd/n,x=i=>step*(i+.5);
- const indicators=mini?0:book.indicator;
- const values=bars.flatMap(b=>[b.h,b.l,...b.ma.filter((v,i)=>v&&(mini?i===0:book.ma[i]))]);
- const lo=Math.min(...values),hi=Math.max(...values),unit=(hi-lo)*.075||1,cap=hi+unit,floor=lo-unit;
- const bottom=mini?h-24:h-111,top=7,y=v=>top+(cap-v)*(bottom-top)/(cap-floor),vEnd=h-25,vStart=bottom+31;
- const maxV=Math.max(...bars.map(b=>indicators?Math.max(Math.abs(b.dif),Math.abs(b.dea),Math.abs(b.macd)):b.v))||1;
- const vy=v=>vEnd-(indicators?.5+v/(2*maxV):v/maxV)*(vEnd-vStart);
- const fs=mini?10.5:11.8,up='#0c9679',down='#dc634d',color=b=>b.c>=b.o?up:down;
- const path=(value,scale,col)=>stroke(bars.map((b,i)=>value(b)==null?'':`${!i||value(bars[i-1])==null?'M':'L'}${x(i).toFixed(2)} ${scale(value(b)).toFixed(2)}`).join(' '),col,1.4);
- let html='';
- for(let i=0;i<=(mini?3:5);i++){
-  const v=floor+(cap-floor)*i/(mini?3:5);
-  html+=`<path d="M0 ${y(v)}H${xEnd}" stroke="#e5eae5" stroke-dasharray="3 3"/>`+txt(w-1,y(v)+4,v.toFixed(2),'end','#768780',fs);
- }
- if(!mini)html+=`<path d="M0 ${vy(0)}H${xEnd}" stroke="#d9e1db"/>`+txt(w-1,vStart+9,indicators?maxV.toFixed(2):(maxV/1e6).toFixed(0)+'M','end','#798782',11);
- const ticks=Math.max(2,Math.floor(xEnd/(mini?80:112)));
- for(let i=0;i<=ticks;i++){
-  const j=Math.round(i*(n-1)/ticks),s=bars[j].date;
-  html+=`<path d="M${x(j)} ${top}V${mini?bottom:vEnd}" stroke="#e9eeea" stroke-dasharray="3 4"/>`+txt(x(j),h-4,period===2?s.slice(0,7):s.slice(5).replace('-','/'),i===0?'start':i===ticks?'end':'middle','#7b8981',fs);
- }
- bars.forEach((b,i)=>{
-  const bw=step*.64,xx=x(i)-bw/2,v=indicators?b.macd:b.v;
-  html+=`<g fill="${color(b)}"><path d="M${x(i)} ${y(b.h)}V${y(b.l)}" stroke="${color(b)}" stroke-width="1.13"/><rect x="${xx}" y="${y(Math.max(b.c,b.o))}" width="${bw}" height="${Math.max(1.1,Math.abs(y(b.c)-y(b.o)))}"/></g>`;
-  if(!mini)html+=`<rect x="${xx}" y="${Math.min(vy(v),vy(0))}" width="${bw}" height="${Math.abs(vy(0)-vy(v))}" fill="${indicators?v>=0?up:down:color(b)}" opacity=".65"/>`
- });
- if(indicators)html+=path(b=>b.dif,vy,maColors[0])+path(b=>b.dea,vy,maColors[1]);
- maColors.forEach((c,i)=>{if(mini?i===0:book.ma[i])html+=path(b=>b.ma[i],y,c)});
- if(!mini&&period===0){
-  const marks=new Map();
-  for(const o of book.orders)if(o.id===index&&o.fill){
-   const flag=o.side?'S':'B';marks.set(o.filledOn,(marks.get(o.filledOn)||flag)===flag?flag:'↕')
-  }
-  bars.forEach((b,i)=>{if(marks.has(b.date)){
-   const yy=Math.min(bottom-5,y(b.l)+13);
-   html+='<circle cx="'+x(i)+'" cy="'+yy+'" r="7.5" fill="#153f36" stroke="#fff"/>'+txt(x(i),yy+3.5,marks.get(b.date),'middle','#fff',10,630)
-  }})
- }
- const last=bars.at(-1),ly=y(last.c);
- html+=`<path d="M0 ${ly}H${xEnd}" stroke="${color(last)}" stroke-opacity=".65" stroke-dasharray="4 4"/><rect fill="${color(last)}" x="${xEnd+1}" y="${ly-9}" width="${w-xEnd-1}" height="18" rx="3"/>`+txt(w-3,ly+4,last.c.toFixed(2),'end','white',fs,580);
- html+=`<g class="cursorK" visibility="hidden"><path stroke="#3f6058" stroke-dasharray="4 3"/><circle r="4" fill="#07584c" stroke="white" stroke-width="1.5"/></g>`;
- el.innerHTML=chart(w,h,html,'模拟开高低收与均线')+(mini?'':'<div class="subIndicator num"></div>');
- let j=n-1;
- function highlight(i,visible=true){
-  j=Math.max(0,Math.min(n-1,i));const b=bars[j],xx=x(j),yy=y(b.c),g=el.querySelector('g.cursorK');
-  g.setAttribute('visibility',visible?'visible':'hidden');
-  g.firstChild.setAttribute('d',`M${xx} ${top}V${mini?bottom:vEnd} M0 ${yy}H${xEnd}`);
-  g.lastChild.setAttribute('cx',xx);g.lastChild.setAttribute('cy',yy);
-  legend.innerHTML=`<b>${mini?b.date.slice(5):b.date}</b>`+['开','高','低','收'].map((s,t)=>`<span>${s} <b style="color:${color(b)}">${b[['o','h','l','c'][t]].toFixed(2)}</b></span>`).join('')+(mini?'':b.ma.map((v,t)=>book.ma[t]?`<span style="color:${maColors[t]}">MA${[5,10,20][t]} ${v?.toFixed(2)??'—'}</span>`:'').join(''));
-  if(!mini){const sub=el.querySelector('.subIndicator');sub.style.top=bottom+5+'px';sub.textContent=indicators?`MACD (12,26,9)　DIF ${b.dif.toFixed(2)}　DEA ${b.dea.toFixed(2)}　柱 ${b.macd.toFixed(2)}`:`VOL　${(b.v/1e6).toFixed(2)} M 股`;}
- }
- el.onpointermove=el.onpointerdown=e=>highlight(Math.floor((e.clientX-el.getBoundingClientRect().left)/step));
- el.onpointerleave=e=>{if(e.pointerType==='mouse')highlight(n-1,false)};
- el.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();highlight(j+(e.key==='ArrowLeft'?-1:1))}};
- highlight(n-1,false)
-}
 const tapeDelta=id=>book.day?(quote(id).c/prices[id][lastDay+book.day-1].c-1)*100:holdings[id][5];
 function market(){
  const {id,span,day,indicator,ma}=book,[ticker,name,key]=holdings[id],b=quote(id),diff=tapeDelta(id);
  return `<div class="limit trading"><div class="pageLine"><h1 class="pageTitle">行情交易</h1>${tag('模拟盘','warm')}<span class="smallnote">${b.date}　美股 · USD</span>
  <div class="row push">${btn('paperHelp','模拟规则','plain sm','circle-help')}${btn('nextDay',day===forwardDays?'本轮结束':'下一交易日','action sm','play')}</div></div>
- <div class="quotes block">${names.map(i=>`<button class="ticker ${id===i?'chosen':''}" data-go="trade:${i}">${logo(holdings[i][2])}<span><b>${holdings[i][0]}</b><small>${holdings[i][1]}</small></span><span class="num"><b>${quote(i).c.toFixed(2)}</b><small class="${signed(tapeDelta(i))}">${change(tapeDelta(i))}</small></span></button>`).join('')}</div>
+ <div class="quotes block">${names.map(i=>`<button class="ticker ${id===i?'chosen':''}" data-go="trade:${i}">${logo(holdings[i][2])}<span><b>${holdings[i][0]}</b><small>${holdings[i][1]}</small></span><span class="num"><b>${S.hidden?'••••':quote(i).c.toFixed(2)}</b><small class="${signed(tapeDelta(i))}">${change(tapeDelta(i))}</small></span></button>`).join('')}</div>
  <div class="mgrid"><section class="block kpanel">
- <div class="row kname"><h2 class="title">${name}</h2><span class="s14 muted">${ticker}</span><strong class="num ${signed(diff)}">${b.c.toFixed(2)}</strong><b class="num ${signed(diff)}">${change(diff)}</b><div class="row g16 push marketBtns">${btn('alert:'+id,book.alerts[id]?(book.alerts[id].done?'已触发':'已跟踪'):'提醒','plain sm','bell')}${btn('kAsk','解读走势','plain sm','sparkles')}</div></div>
- <div class="row ktools">${tabs(['日 K','周 K','月 K'],span,'spanK:')}${tabs(['成交量','MACD'],indicator,'indK:')}<div class="row g12">${ma.map((on,i)=>btn('maK:'+i,`<i style="background:${on?maColors[i]:'#b2bdb7'}"></i>MA${[5,10,20][i]}`,'maKey '+(on?'':'off'))).join('')}</div><div class="fl push">${icon('zoomK:1','zoom-out','缩小 K 线')}${icon('zoomK:-1','zoom-in','放大 K 线')}</div></div>
- ${chartArea(id)}</section>${orderTicket()}</div>
+ <div class="row kname"><h2 class="title">${name}</h2><span class="s14 muted">${ticker}</span><strong class="num ${signed(diff)}">${S.hidden?'••••':b.c.toFixed(2)}</strong><b class="num ${signed(diff)}">${change(diff)}</b><div class="row g16 push marketBtns">${btn('alert:'+id,book.alerts[id]?(book.alerts[id].done?'已触发':'已跟踪'):'提醒','plain sm','bell')}${btn('kAsk','解读走势','plain sm','sparkles')}</div></div>
+ <div class="sp marketResearch"><div class="row">${btn('watchK',Schedule.watch().includes(id)?'已自选':'加自选','plain sm',Schedule.watch().includes(id)?'check':'plus')}${btn('dOpen:'+id,'深度研报 · 多空辩论','plain sm','scale')}</div>${btn('stdSources','数据源','plain sm','database')}</div>
+ ${MarketCharts.controls()}
+ <div class="row ktools">${tabs(['日 K','周 K','月 K'],book.horizon===0?-1:span,'spanK:')}${tabs(['成交量','MACD'],indicator,'indK:')}<div class="row g12">${ma.map((on,i)=>btn('maK:'+i,`<i style="background:${on?maColors[i]:'#b2bdb7'}"></i>MA${[5,10,20][i]}`,'maKey '+(on?'':'off'))).join('')}</div><div class="fl push">${icon('zoomK:1','zoom-out','缩小 K 线')}${icon('zoomK:-1','zoom-in','放大 K 线')}</div></div>
+ ${chartArea(id)}<small class="tvCredit">模拟行情 · 图表由 <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a> 提供</small></section>${orderTicket()}</div>
  ${paperLedger()}${note()}</div>`
 }
 function orderTicket(){
+ if(S.hidden)return '<section class="block pad zenBlank">'+I('lock')+'<h2 class="title">委托与资金已隐藏</h2><p>关闭 Zen 后可核对价格和数量，进行模拟买卖。</p>'+btn('mask','退出 Zen','subbtn','eye')+'</section>';
  const {side,id,limit,qty,price}=book;
  return `<section class="block ticket stack"><div class="sp"><h2 class="title">模拟委托</h2>${tag(holdings[id][0],'gray')}</div>
  <div class="sp s14 muted">可用资金 <b class="num">${usd(available())}</b></div>
@@ -144,7 +90,7 @@ function paperLedger(){
  return `<section class="block ledger"><div class="row ledgerTop"><h2 class="title">模拟账户</h2>${tag('独立资金 · USD','gray')}<div class="row push">${btn('ask:6','复盘模拟账户','plain sm','sparkles')}${icon('resetK','rotate-ccw','重置模拟账户')}</div></div>
  <div class="accountVals">${[['总资产',usd(nav)],['现金余额',usd(book.cash)],['持仓市值',usd(marketValue())],['累计盈亏',amt(nav-100000),signed(nav-100000)],['累计收益率',change(nav/1000-100),signed(nav-100000)]].map(([l,v,c])=>`<div><small>${l}</small><b class="num ${c||''}">${v}</b></div>`).join('')}</div>
  <div class="sp">${tabs(['持仓 '+pos.length,'挂单 '+pending().length,'全部委托 '+book.orders.length],kind,'ledgerK:')}${btn('channels','成交推送','plain sm','bell','chevron-right')}</div>
- <div class="bookTable">${kind?(kind===1?pending():book.orders).map(o=>row(o.id,`<span>${o.date}　${o.side?'卖出':'买入'} ${o.qty} 股</span><span>${o.limit?'限价 '+usd(o.limit):'市价'}</span><span>${o.status} ${o.fill?usd(o.fill):''}</span>${o.status==='挂单中'?btn('cancelK:'+o.no,'撤单','plain'):btn('receipt:'+o.no,'详情','plain')}`)).join('')||'<p>暂无委托记录</p>':pos.map(i=>row(i,`<span>${shares(i)} 股</span><span>成本 ${usd(book.positions[i].cost/shares(i))}</span><span>市值 ${usd(shares(i)*quote(i).c)}</span><span class="${signed(shares(i)*quote(i).c-book.positions[i].cost)}">浮盈亏 ${amt(shares(i)*quote(i).c-book.positions[i].cost)}</span>`)).join('')||'<p>当前空仓。模拟买入后，持仓和盈亏会在这里更新。</p>'}</div></section>`
+ <div class="bookTable">${S.hidden?'<p>Zen 模式已隐藏持仓与委托明细。</p>':kind?(kind===1?pending():book.orders).map(o=>row(o.id,`<span>${o.date}　${o.side?'卖出':'买入'} ${o.qty} 股</span><span>${o.limit?'限价 '+usd(o.limit):'市价'}</span><span>${o.status} ${o.fill?usd(o.fill):''}</span>${o.status==='挂单中'?btn('cancelK:'+o.no,'撤单','plain'):btn('receipt:'+o.no,'详情','plain')}`)).join('')||'<p>暂无委托记录</p>':pos.map(i=>row(i,`<span>${shares(i)} 股</span><span>成本 ${usd(book.positions[i].cost/shares(i))}</span><span>市值 ${usd(shares(i)*quote(i).c)}</span><span class="${signed(shares(i)*quote(i).c-book.positions[i].cost)}">浮盈亏 ${amt(shares(i)*quote(i).c-book.positions[i].cost)}</span>`)).join('')||'<p>当前空仓。模拟买入后，持仓和盈亏会在这里更新。</p>'}</div></section>`
 }
 function tradePrice(){return book.limit?Number(book.price):quote(book.id).c}
 function validateOrder(){
@@ -187,10 +133,13 @@ function marketAction(cmd,n){
  switch(cmd){
  case 'trade':selectTicker(n);go('market');return true;
  case 'kAsk':S.quoteId=book.id;act('ask:7');return true;
- case 'spanK':book.span=n;break;
+ case 'watchK':Schedule.toggle(book.id);sync(Schedule.watch().includes(book.id)?'已加入自选 · 日历和简报已同步':'已移出自选');return true;
+ case 'rangeK':book.horizon=n;book.span=0;book.line=n===0;break;
+ case 'lineK':book.line=!!n;break;
+ case 'spanK':book.span=n;book.horizon=[2,3,4][n];break;
  case 'maK':book.ma[n]=!book.ma[n];break;
  case 'indK':book.indicator=n;break;
- case 'zoomK':book.zoom=Math.max(0,Math.min(3,book.zoom+n));break;
+ case 'zoomK':MarketCharts.zoom(n);return true;
  case 'sideK':book.side=n;break;
  case 'kindK':book.limit=n;book.price=quote(book.id).c;break;
  case 'portion':{
@@ -218,9 +167,9 @@ function marketAction(cmd,n){
    if(canFill(o.side,o.limit,o.side?b.h:b.l)){fillOrder(o,canFill(o.side,o.limit,b.o)?b.o:o.limit);done++}
    else if(book.day===forwardDays)o.status='已到期'
   }
-  const alarms=checkAlerts();sync(quote(book.id).date+' · '+(done?`${done} 笔模拟成交`:'模拟行情已更新')+(alarms?' · 触发 '+alarms+' 条提醒':''));return true}
- case 'resetK':modal('重置模拟账户？','<p>仅清空当前模拟交易的持仓、委托、行情提醒和时间进度，恢复 10 万美元虚拟资金。聊天记录与研究组合保留。</p>'+end('确认重置','restartK'));return true;
- case 'restartK':book=newBook();break;
+  const alarms=checkAlerts();Debates.advance();Schedule.advance();sync(quote(book.id).date+' · '+(done?`${done} 笔模拟成交`:'模拟行情已更新')+(alarms?' · 触发 '+alarms+' 条提醒':''));return true}
+ case 'resetK':modal('重置模拟账户？','<p>仅清空当前模拟交易的持仓、委托、行情提醒和时间进度，恢复 10 万美元虚拟资金。判断推演也会重置，聊天记录与研究组合保留。</p>'+end('确认重置','restartK'));return true;
+ case 'restartK':book=newBook();Debates.resetBook();Schedule.advance();break;
  default:return false
  }
  sync();return true

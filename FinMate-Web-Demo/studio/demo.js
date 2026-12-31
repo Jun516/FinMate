@@ -5,7 +5,7 @@ let S=baseState(),view='today',tm;
 const cls=(v,y,n='')=>v?y:n;
 const esc=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const money=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const btn=(go,t,k='',icon='',last='')=>`<button type="button" data-go="${go}" class="${k}">${I(icon)}${t}${I(last)}</button>`;
+const btn=(go,t,k='',icon='',last='')=>`<button type="button" data-go="${esc(go)}" class="${k}">${I(icon)}${t}${I(last)}</button>`;
 const icon=(go,image,name,cs='')=>`<button class="icon ${cs}" title="${name}" aria-label="${name}" data-go="${go}">${I(image)}</button>`;
 const logo=k=>`<span class="tickerlogo">${I(k)}</span>`;
 const numval=()=>S.hidden?'••••••••':'$128,640.00';
@@ -15,8 +15,8 @@ const star=`<span class="assistantStar"><svg viewBox="0 0 32 32"><path d="M13.5 
 const tabs=(list,active,prefix)=>`<div class="tabs">${list.map((label,i)=>btn(prefix+i,label,cls(i===active,'sel'))).join('')}</div>`;
 const topnav=()=>`<header class="head"><div class="headin">
 <a href="#today" class="brand">${I("mark")}<b>FinMate</b></a><nav class="nav">${Object.entries(parts).map(([id,[name,icon]])=>`<a href="#${id}" ${id===view?'aria-current="page"':''}>${I(icon)}<span class="navFull">${name}</span><span class="navMini">${({today:'简报',ask:'助手',market:'行情',research:'研究',portfolio:'组合',plans:'跟踪',channels:'渠道'})[id]}</span>${id==='channels'&&unread()&&view!=='channels'?'<em>'+unread()+'</em>':''}</a>`).join('')}</nav>
-<div class="fl actions"><button class="demo xs" data-go="demo"><i class="bul"></i>演示模式 ${I('chevron-down')}</button><div class="sep"></div>${icon('activity','bell','查看动态','notification '+cls(S.read,'done'))}<button data-go="me" class="person xs" aria-label="林一的个人偏好">${I('avatar')}${I('chevron-down')}</button></div></div></header>`;
-const note=()=>`<footer class="endmark">${I('circle-help')} 静态演示 · 持仓、行情与财报均为模拟数据，仅供产品体验</footer>`;
+<div class="fl actions"><button class="demo xs" data-go="demo"><i class="bul"></i>演示模式 ${I('chevron-down')}</button><button data-go="mask" aria-label="Zen 隐私模式" title="Zen 隐私模式" aria-pressed="${S.hidden}" class="icon fmZen">${I(S.hidden?'eye-off':'eye')}</button>${icon('stdTheme',S.dark?'sun':'moon',S.dark?'浅色外观':'深色外观')}${icon('stdSettings','settings','偏好与设置')}${icon('activity','bell','查看动态','notification '+cls(S.read,'done'))}<button data-go="me" class="person xs" aria-label="林一的个人偏好">${I('avatar')}${I('chevron-down')}</button></div></div></header>`;
+const note=()=>`<footer class="endmark">${I('circle-help')} 静态演示 · 持仓、行情与财报均为模拟数据，仅供产品体验 <a class="tvFoot" href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™ © 2026 TradingView, Inc.</a></footer>`;
 const panelHead=(title,sub='')=>`<div class="sp"><h2 class="title">${title}</h2>${sub}</div>`;
 const tag=(title,k='')=>`<span class="badge ${k}">${title}</span>`;
 const tasks=[
@@ -31,57 +31,24 @@ const updateItems=()=>[
 const tile=(i,c)=>`<span class="tile ${c}">${i==='nv'?logo(i):I(i)}</span>`;
 const updates=()=>updateItems().map(([i,c,a,b,d,r])=>`<button class="update" data-go="${r}">${tile(i,c)}<div class="grow"><h3>${a}</h3><p class="desc">${b}</p></div><time>${d}</time></button>`).join('');
 const times=['近1月','近3月','近半年','近1年'];
-function track(period,other=false) {
-const profiles=[[0,-.4,.5,.3,1.1,1.65,1.45,.8,1.2,1.9,1.7,2.8,2.35,2.86,2.62,3.24],
-[0,1.35,.75,2.92,2.32,3.24,2.56,4.25,3.7,4.17,2.8,3.14,1.8,2.9,2.6,4.03,5.08,4.51,6.23,6.8,5.9,5.95,4.9,5.7,5.45,6.94,7.15,8.27,7.73,8.64],
-[0,1.4,1.1,2.4,3.1,2.9,4.8,4.2,4.4,2.3,2.9,1.6,1.1,2.8,3.12,5.24,4.71,7.7,8.64,7.88,8.5,7.71,9.24,10.98,10.1,11.5,12.9,12.4,11.2,10.77,11.36,13.42,12.87,14.24,15.6,14.5,15.85,16.42],
-[0,3.2,1.1,4.9,3.2,6,4,9,8.4,11.75,10.9,12,10.5,8.4,7.1,8.6,6.3,11.3,10,14,12.8,15.36,14.75,16.55,18.4,19.8,18.5,20.77,22.1,20.4,22.3,24.76]];
-const a=profiles[period],out=[];
-for(let i=0;i<a.length-1;i++)for(let j=0;j<5;j++){
-const t=j/5,ix=i*5+j,salt=other?4.21:2.41;
-const wobble=(Math.sin(ix*2.3+salt)*.72+Math.cos(ix*4.76+salt*2)*.84+Math.cos(ix*.889))/2;
-let n=a[i]*(1-t)+a[i+1]*t+wobble*[.17,.5,.76,1.2][period];
-if(other)n=n*[.53,.61,.595,.64][period]+(Math.sin(ix*.22)*.6+Math.cos(ix*.082)*.75)*[.32,.6,1,1.1][period];
-out.push(ix===0?0:n)
-}
-out.push(other?[1.72,5.31,9.75,15.89][period]:a.at(-1));return out
-}
 const pol=(p,x,y)=>p.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)).join('');
 const fill=(id,col,opacity=.23)=>`<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${col}" stop-opacity="${opacity}"/><stop offset="1" stop-color="${col}" stop-opacity=".008"/></linearGradient></defs>`;
 const stroke=(path,col,width=2.6,other='')=>`<path d="${path}" stroke="${col}" stroke-width="${width}" fill="none" stroke-linejoin="round" stroke-linecap="round" ${other}/>`;
-const dot=(x,y,col,r=5)=>`<circle cx="${x}" cy="${y}" r="${r+5}" fill="${col}" opacity=".13"/><circle cx="${x}" cy="${y}" r="${r}" stroke="#fff" stroke-width="2" fill="${col}"/>`;
 const gy=(x,y,w,color='#d7e0dc')=>`<path d="M${x} ${y}h${w}" stroke="${color}" fill="none" stroke-dasharray="3 4"/>`;
-function curve(period,small=false){
-const p=track(period),b=track(period,true),w=small?690:730,h=small?178:212,L=small?4:55,R=small?w-9:w-74,T=10,H=h-29;
-let cap=[4,10,20,30][period],x=i=>L+i*(R-L)/(p.length-1),y=v=>T+(H-T)*(1-v/cap)*.94;
-const path=pol(p,x,y),line=pol(b,x,y);
-let bits=fill('wash','#00886b',.21);
-for(let k=0;k<=(small?3:4);k++){
- const v=cap*(1-k/(small?3:4));bits+=gy(L,y(v),R-L)+(!small?txt(L-13,y(v)+4,v+'%','end'):'')
-}
-bits+=`<path d="${path}L${R} ${H}H${L}Z" fill="url(#wash)"/>`;
-if(!small)bits+=stroke(line,'#e99b65',2.05)+dot(R,y(b.at(-1)),'#e99b65',4.3)+txt(R+10,y(b.at(-1))+4,b.at(-1).toFixed(2)+'%','start','#cb723a',12.5,620);
-bits+=stroke(path,'#078369',2.65)+dot(R,y(p.at(-1)),'#087e62');
-if(!small)bits+=txt(R+10,y(p.at(-1))+4,p.at(-1).toFixed(2)+'%','start','#08755e',12.5,620)
-const labels=[['05/18','05/24','05/30','06/05','06/11','06/17'],['03/17','04/01','04/16','05/02','05/17','06/01','06/17'],['12/17','01/17','02/17','03/17','04/17','05/17','06/17'],['06/17','08/17','10/17','12/17','02/17','04/17','06/17']][period];
-labels.forEach((s,i)=>bits+=txt(L+(R-L)*i/(labels.length-1),h-3,s,i===0?'start':i===labels.length-1?'end':'middle'));
-p.forEach((v,i)=>bits+=`<rect data-tip="我的组合 ${v.toFixed(2)}%${small?'':'&#10;标普 500　'+b[i].toFixed(2)+'%'}" x="${x(i)-4}" y="1" width="${(R-L)/(p.length-1)+.5}" height="${H}" fill="transparent"/>`)
-return chart(w,h,bits,'模拟组合区间累计收益率')+'<div class="hint"></div>'
-}
 function today(){return `<div class="heroBand"><div class="limit todayContent">
-<div class="row todayDate">${I('sunrise')} 6 月 18 日 <i></i> 星期四 <i></i> 美股盘后</div>
+<div class="row todayDate">${I('sunrise')} 研究快照 · 6 月 18 日 <i></i> 美股盘后</div>
 <h1 class="dayTitle">早上好，林一<span>。</span></h1>
 <div class="lead">上个交易日，组合上涨 <strong>0.95%</strong>，英伟达贡献最多。<br>它的仓位升至 <strong>18.6%</strong>，距上限还差 ${(S.limit-18.6).toFixed(1)} 个百分点。</div>
 <form class="askbar" data-form="ask">${star}<input name="msg" aria-label="问 FinMate" autocomplete="off" placeholder="问问 FinMate，今天有什么值得关注？"><button class="send" aria-label="发送">${I('arrow-up')}</button></form>
-<div class="pills">${btn('ask:0','解读英伟达财报','','','arrow-up-right')}${btn('market','K 线与模拟交易','','','arrow-up-right')}${btn('channels','QQ · 飞书 · 微信','','','arrow-up-right')}</div>
+<div class="pills">${btn('calPreview:morning','今日晨报','','','sunrise')}${btn('ask:0','解读英伟达财报','','','arrow-up-right')}${btn('market','K 线与模拟交易','','','arrow-up-right')}${btn('channels','QQ · 飞书 · 微信','','','arrow-up-right')}</div>
 </div></div>
 <div class="limit dash">
 <section class="block pad">
 ${panelHead(`我的组合 ${icon('mask',S.hidden?'eye-off':'eye','显示或隐藏资产')}`,btn('portfolio','组合详情','plain sm','','chevron-right'))}
 <div class="sp daynum"><div><div class="num numhero">${numval()}</div><div class="row g12"><span class="muted">上个交易日</span><span class="pos num"><b>${S.hidden?'••••••':'+$1,207.52'}</b>　<b>+0.95%</b></span></div></div>${tabs(times,S.period,'time:')}</div>
-<div class="graph indexGraph">${curve(S.period,true)}</div></section>
+${Wealth.snapshot(S.period,true)}</section>
 <section class="block pad updates">${panelHead(`${star} 助手动态`,btn('activity','全部动态','plain sm','','chevron-right'))}${updates()}</section>
-</div>${note()}`}
+</div>${demoShortcuts()}${Schedule.html()}${note()}`}
 const conversations=['英伟达财报与持仓影响','英伟达下跌的影响','苹果和微软的持仓对比','AI 芯片行业跟踪计划','成长股仓位复盘','现金占比是否合适？'];
 const questions=['结合我的持仓，帮我看看英伟达的财报。毛利率低于 70% 时提醒我。','如果英伟达跌了，整个组合会受多大影响？','苹果和微软，谁对我的组合影响更大？','帮我盯住芯片行业的盈利能力，尤其是英伟达。','我的科技股持仓是不是太集中了？','现金占比有多少？股票下跌时能缓冲多大风险？'];
 function dualGraph(n){
@@ -114,8 +81,8 @@ return `<div class="chatlayout"><aside class="recent">${btn('new','新对话','a
 <div class="remember"><h3 class="row">${I('brain')}投资记忆</h3><p>单只股票仓位不超过 ${S.limit}%</p><p>关注长期增长与盈利质量</p>${btn('me','管理记忆','plain xs','','chevron-right')}</div>
 <div class="center chatsmall">${btn('privacy','仅使用演示资料','sm','lock')}</div></aside>
 <section class="thread">
-<div class="sp threadtop"><h1 class="row sm">${btn('history',I('panel-left'),'smallcnt')}${k===7?holdings[S.quoteId][1]+' K 线解读':conversations[k]}</h1><div class="row g6">${icon('save','bookmark',marked?'取消收藏':'收藏这次分析',marked?'filled':'')}${icon('more','ellipsis','对话选项')}</div></div>
-<div class="qbubble">${esc(S.ask||(k===7?'解读一下'+holdings[S.quoteId][1]+'最近的 K 线。':questions[k].replace('70%',S.threshold+'%')))}</div>
+<div class="sp threadtop"><h1 class="row sm">${btn('history',I('panel-left'),'smallcnt')}${topicTitle(k)}</h1><div class="row g6">${icon('save','bookmark',marked?'取消收藏':'收藏这次分析',marked?'filled':'')}${icon('more','ellipsis','对话选项')}</div></div>
+<div class="qbubble">${S.hidden&&S.ask?'提问已隐藏':esc(S.ask||(k===7?'解读一下'+holdings[S.quoteId][1]+'最近的 K 线。':questions[k].replace('70%',S.threshold+'%')))}</div>
 ${renderAnswer(k)}
 <form data-form="ask" class="reply"><input name="msg" placeholder="继续追问，或交给 FinMate 持续跟踪…" aria-label="追问" autocomplete="off"><div class="row g14">${btn('basis',I('plus'),'plus')}${btn('mode',S.mode?'快速问答':'深度研究','subbtn sm','scan-search','chevron-down')}<span class="push"></span>${btn('new','示例问题','s13 muted sm','lightbulb')}<button class="send" aria-label="发送">${I('arrow-up')}</button></div></form>
 ${note()}</section></div>`
@@ -137,6 +104,8 @@ return chart(772,208,bits,'营收 480、毛利润 347.5、营业利润 278 亿�
 function research(){
 let items=[['营收（亿美元）','480.0','+37.1%'],['毛利率','72.4%','−2.1 个百分点'],['营业利润（亿美元）','278.0','+29.3%'],['每股收益（美元）','1.12','+40.0%']];
 return `<div class="limit researchwrap"><div class="pageLine"><div class="crumb sm"><button data-go="library">${I('book-open')} 研究室</button>${I('chevron-right')} <strong>个股深度报告</strong></div><div class="row push"><button data-go="save" class="linebtn sm ${S.saved?'filled':''}">${I('bookmark')}${S.saved?'已收藏':'收藏'}</button>${btn('ask:0','追问 FinMate','action sm','sparkles')}</div></div>
+<div class="researchLaunch block"><div class="row"><span class="tile">${I('scale')}</span><div><h2 class="title">多空辩论</h2><small class="muted">选择标的，查看多方、空方与风控裁决</small></div></div><div class="row"><select id="researchSymbol" aria-label="研究标的">${names.map(i=>'<option value="'+i+'" '+(i===book.id?'selected':'')+'>'+holdings[i][0]+' · '+holdings[i][1]+'</option>').join('')}</select>${btn('stdDebate','深度研报','action sm','file-text')}${btn('dReview','判断复盘','linebtn sm','history')}</div></div>
+${Debates.html()}
 <section class="researchHero"><div><div class="issue row">${logo('nv')} 英伟达　NVDA <i class="sep"></i> FY26 Q4 财报解读</div>
 <h1>英伟达的收入在涨，利润呢？</h1>
 <p class="storyIntro">每 100 美元营收，英伟达能留下 72.4 美元毛利润。<br>这比去年同期少了 2.1 美元。我们拆开这份账单看看。</p>
@@ -181,13 +150,14 @@ return chart(117,30,fill(`gradient${i}`,color)+`<path fill="url(#gradient${i})" 
 }
 const amt=v=>S.hidden?'••••••':(v<0?'−':v>0?'+':'')+'$'+money(Math.abs(v));
 const change=v=>(v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(2)+'%';
-function portfolio(){return `<div class="limit portfolio"><div class="pageLine portTitle"><h1 class="pageTitle">我的组合</h1><span class="smallnote">6 月 17 日收盘　·　美元 USD</span>
-<div class="row push">${btn('market','模拟账户','linebtn sm','wallet')}${btn('calc','压力测算','linebtn sm','sliders-horizontal')}${btn('weekly','让 FinMate 复盘','action sm','sparkles')}</div></div>
+function portfolio(){return `<div class="limit portfolio"><div class="pageLine portTitle"><h1 class="pageTitle">我的组合</h1><span class="smallnote">本地演示 · 各账本独立核算</span>
+<div class="row push">${btn('market','模拟交易','linebtn sm','wallet')}${btn('calc','压力测算','linebtn sm','sliders-horizontal')}${btn('weekly','让 FinMate 复盘','action sm','sparkles')}</div></div>
+${Wealth.html()}
+<details class="oldSnapshot" ${S.expanded?'open':''}><summary>研究快照 · 资产分布与持仓明细</summary>
 <div class="balances"><section class="block">
 <div class="sp balHeader"><div><div class="row balName muted s14">组合总资产 ${icon('mask',S.hidden?'eye-off':'eye','切换资产金额显示')}</div>
 <div class="numhero num">${numval()}</div></div>${tabs(times,S.scope,'scope:')}</div>
-<div class="legendset fl"><span class="legend"><i style="background:#078369"></i>我的组合 <b class="pos">+${track(S.scope).at(-1).toFixed(2)}%</b></span><span class="legend"><i style="background:#e99b65"></i>标普 500 <b>+${track(S.scope,true).at(-1).toFixed(2)}%</b></span></div>
-<div class="balGraph graph">${curve(S.scope)}</div>
+${Wealth.snapshot(S.scope,false)}
 </section><section class="block">
 ${panelHead('资产分布',tabs(['持仓','类别'],S.allocation||0,'allocation:'))}<div class="breakdown">${balanceP(S.allocation?assetTypes:holdings)}</div>
 <button class="fact xs" data-go="plan:1">${star} 英伟达距单股上限还差 ${(S.limit-18.6).toFixed(1)} 个百分点 <span class="push">${I('chevron-right')}</span></button>
@@ -195,7 +165,7 @@ ${panelHead('资产分布',tabs(['持仓','类别'],S.allocation||0,'allocation:
 <section class="block portTbl">${panelHead('持仓明细 '+tag(String(holdings.filter(a=>!S.filter||a[7]===['','股票','ETF','现金'][S.filter]).length),'gray'),tabs(['全部','股票','ETF','现金'],S.filter||0,'filter:'))}
 <div class="portRow portLabel">${['资产名称','持仓市值','组合占比','当日盈亏','当日涨跌幅','近 30 日走势',''].map(s=>`<span>${s}</span>`).join('')}</div>
 ${holdings.map(([sym,name,ic,p,g,r,col,cl],i)=>!S.filter||cl===['','股票','ETF','现金'][S.filter]?`<button class="portRow" data-go="holding:${i}"><span class="row assetName">${logo(ic)}<span>${name}</span><span class="symbolText">${sym}</span></span><span class="portValue">${S.hidden?'••••••':'$'+money(p*1286.40)}</span><span>${p.toFixed(1)}%</span><span class="${r<0?'neg':r===0?'muted':'pos'}">${amt(g)}</span><span class="${r<0?'neg':r===0?'muted':'pos'}">${change(r)}</span><span class="vol">${mini(i)}</span>${I('chevron-right')}</button>`:'').join('')}
-</section></div>${note()}`}
+</section></details></div>${note()}`}
 const current=()=>tasks[S.plan];
 function land(){
 let a='';
@@ -256,11 +226,11 @@ ${btn('simulate',S.sim?'返回本期':'模拟下一期','linebtn sm',S.sim?'undo
 <section class="block timeline">${panelHead('跟踪记录',tag('演示时间线','gray'))}
 <div class="eventline">${tile('bell-ring',triggered()?'peach':'')}<div><h3>${title}</h3><p>${descr}</p><div class="row">${btn(k===2?'weekly':k===0?'why':'calc',k===2?'查看复盘':k===0?'让助手解读':'测算持仓影响','subbtn sm','sparkles')}${btn('edit','修改计划','linebtn')}${triggered()?btn('channels',S.delivered?'查看'+S.delivered+'消息':'设置推送','plain sm','messages-square'):''}</div></div><time>${S.sim?'模拟下期':'本期'} · 08:30</time></div>
 <div class="eventline">${tile('check','')}<div><h3>${k===0&&!S.watch?'已起草跟踪条件':'已记录跟踪条件'}</h3><p>${k===2?'每周日生成一次组合复盘。':a.label+near+' 时，在投资助手中提醒我。'}</p></div><time>6 月 18 日</time></div>
-</section>${alertSummary()}</div></div>${note()}</div>`
+</section>${alertSummary()}<div class="row planLinks">${btn('dReview','查看判断复盘','linebtn sm','history')}${btn('calSet','定时简报','subbtn sm','calendar-clock')}</div></div></div>${note()}</div>`
 }
 const dlg=$('#popup');
 function modal(title,body){
-dlg.innerHTML=`<div class="sp dialogHead"><h2>${title}</h2>${icon('close','x','关闭')}</div><div class="scrollbody">${body}</div><div class="padfoot">FinMate 演示模式 · 仅用预设数据，刷新后重置</div>`;
+dlg.innerHTML=`<div class="sp dialogHead"><h2>${title}</h2>${icon('close','x','关闭')}</div><div class="scrollbody">${body}</div><div class="padfoot">FinMate 演示模式 · 仅在此浏览器内交互</div>`;
 if(!dlg.open)dlg.showModal();dlg.scrollTop=0;dlg.querySelector('button')?.blur()
 }
 const pick=(text,g)=>btn(g,text,'choice sm','','chevron-right'),desc=(a,b)=>`<div class="def"><b>${a}</b><span>${b}</span></div>`,end=(t,g)=>`<div class="dialog-action">${btn(g,t,'action')}</div>`;
@@ -278,26 +248,26 @@ modal(k?'设置单股持仓上限':'设置毛利率提醒',desc('跟踪对象',k
 }
 function act(id,element){
 const [cmd,arg]=id.split(':'),n=Number(arg);
-if(alertAction(cmd,n,arg)||marketAction(cmd,n)||chatAction(cmd,arg,n)||contextAction(cmd,n))return;
+if(extensionAction(cmd,arg,element)||alertAction(cmd,n,arg)||marketAction(cmd,n)||chatAction(cmd,arg,n)||contextAction(cmd,n))return;
 if(Object.hasOwn(parts,cmd)&&arg===undefined){if(cmd==='ask'){S.selected=0;S.ask=''};return go(cmd)}
 switch(cmd){
 case 'close':dlg.close();break;
-case 'ask':S.selected=n;S.ask='';go('ask');break;
+case 'ask':S.selection=null;S.selected=n;S.ask='';go('ask');break;
 case 'time':S.period=n;sync();break;
 case 'scope':S.scope=n;sync();break;
 case 'filter':S.filter=n;sync();break;
 case 'allocation':S.allocation=n;sync();break;
 case 'q':S.range=n===0?8:4;sync();break;
 case 'save':if(view==='ask'&&S.selected){const k=S.selected,on=S.stars.includes(k);S.stars=on?S.stars.filter(x=>x!==k):[...S.stars,k];sync(on?'已取消收藏':'已收藏至研究室');break}S.saved=!S.saved;sync(S.saved?'已收藏至研究室':'已取消收藏');break;
-case 'mask':S.hidden=!S.hidden;sync();break;
-case 'watch':S.watch=true;S.plan=0;S.sim=false;sync('跟踪计划已记录 · 本次演示有效');break;
+case 'mask':S.hidden=!S.hidden;sync(S.hidden?'Zen 已开启 · 隐藏账户金额与敏感明细':'已退出 Zen 隐私模式');break;
+case 'watch':Debates.preference(0);S.watch=true;S.plan=0;S.sim=false;sync('跟踪计划已记录 · 本次演示有效');break;
 case 'edit':editPlan(view==='plans'?S.plan:0);break;
 case 'editlimit':editPlan(1);break;
 case 'editmargin':editPlan(0);break;
 case 'apply':
 if(n===2)S.hour=$('#weekhour').value;
 else{const input=$('#threshold');if(!input.reportValidity())return;if(n===0){S.threshold=input.valueAsNumber;S.watch=true}else S.limit=input.valueAsNumber}
-S.plan=n;S.sim=false;
+S.plan=n;S.sim=false;if(n<2)Debates.preference(n);
 if(view==='channels'&&room().linked)room().messages.push({title:'已同步 · '+tasks[n].name,body:n===2?'每周日 '+S.hour+' 生成复盘。':tasks[n].label+tasks[n].way+level(n)+'% 时提醒。网页端也已更新。',jump:'plan:'+n,label:'查看跟踪计划'});
 sync('已保存演示条件');break;
 case 'plan':case 'choose':S.plan=n;S.sim=false;go('plans');break;
@@ -311,11 +281,11 @@ case 'weekly':modal('组合周复盘 · 6 月 8 日至 12 日','<p>上周模拟�
 case 'sources':modal('分析依据 · 8 份模拟财报','<p>以下为示例数据，不对应真实公司披露。营收单位为亿美元。</p>'+desc('英伟达财季','营收　　　 毛利率')+quarters.map((q,i)=>desc(q,rev[i]+'　　　 '+gm[i].toFixed(1)+'%')).join('')+pick('持仓 · 英伟达占组合 18.6%','portfolio')+pick('记忆 · 单股上限 '+S.limit+'%','me'));break;
 case 'numbers':modal('本季收入与成本 · 亿美元',desc('数据中心','373.3')+desc('游戏','70.0')+desc('其他','36.7')+desc('营收合计','480.0')+desc('减去营收成本','132.5')+desc('毛利润','347.5')+desc('减去营业费用','69.5')+desc('营业利润','278.0')+pick('查看各期数据','sources'));break;
 case 'calc':modal('模拟单股波动',riskPanel()+pick('打开投资助手','ask:1'));break;
-case 'holding':{const [sym,name,key,p,g,v]=holdings[n];modal(`<span class="row">${logo(key)} ${name} · ${sym}</span>`,desc('持仓市值',S.hidden?'••••••':'$'+money(p*1286.4))+desc('占组合比例',p.toFixed(1)+'%')+desc('当日盈亏',amt(g))+desc('当日涨跌幅',change(v))+(n===2?'':pick('查看 K 线与模拟交易','trade:'+n))+(n===1?pick('解读季度财报','research'):n===2?pick('了解现金缓冲','ask:5'):n===3||n===4?pick('苹果和微软的持仓对比','ask:2'):pick('打开组合周复盘','weekly')));break}
+case 'holding':{const [sym,name,key,p,g,v]=holdings[n];modal(`<span class="row">${logo(key)} ${name} · ${sym}</span>`,desc('持仓市值',S.hidden?'••••••':'$'+money(p*1286.4))+desc('占组合比例',p.toFixed(1)+'%')+desc('当日盈亏',amt(g))+desc('当日涨跌幅',change(v))+(n===2?'':pick('深度研报与多空辩论','dOpen:'+n)+pick('查看 K 线与模拟交易','trade:'+n))+(n===1?pick('解读季度财报','research'):n===2?pick('了解现金缓冲','ask:5'):n===3||n===4?pick('苹果和微软的持仓对比','ask:2'):pick('打开组合周复盘','weekly')));break}
 case 'assetTypes':modal('资产类别',assetTypes.map(a=>desc(a[0],a[3]+'%')).join('')+end('查看持仓','allocation:0'));break;
-case 'privacy':case 'demo':modal('体验 FinMate','<p>这是林一的模拟账户。示例回答、价格和财报均已预设，不需要登录，也不会请求外部模型或券商接口。</p><div class="noteLine">建议从一份财报开始，看看它和持仓有什么关系，再模拟下一季毛利率下滑时的提醒。</div>'+pick('01　提问并调整持仓情景','ask:0')+pick('02　拆解财报与成本','research')+pick('03　查看资产分布','portfolio')+pick('04　模拟新财报触发提醒','advance')+pick('05　查看 K 线与模拟买卖','market')+pick('06　体验 QQ、飞书、微信私聊','channels')+end('重新开始演示','reset'));break;
-case 'reset':S=baseState();book=newBook();chat=initChat();go('today');break;
-case 'me':modal('林一的投资记忆','<p>这些偏好决定了 FinMate 怎么解读一份财报，以及何时提醒你。</p>'+pick('单股持仓不超过 '+S.limit+'%','editlimit')+'<div class="memline">关注长期增长与盈利质量。看营收的同时，核对毛利率变化。</div>'+pick('英伟达毛利率低于 '+S.threshold+'% 时提醒','editmargin')+pick('管理 QQ、飞书、微信通知','channels')+pick('查看我的组合','portfolio'));break;
+case 'privacy':case 'demo':modal('体验 FinMate','<p>演示账户中的模型、行情、授权与消息均在浏览器内模拟。请勿输入账号、密钥或真实持仓文件。</p>'+pick('01　行情图与模拟交易','market')+pick('02　财富看板与 CSV 流水','portfolio')+pick('03　数据源与只读 MCP','stdSources')+pick('04　多空辩论与导出 HTML','dOpen:'+book.id)+pick('05　判断复盘与胜率','dReview')+pick('06　财报与分红日历','calHome')+pick('07　定时简报与时区','calSet')+pick('08　QQ、飞书、微信私聊','channels')+end('重新开始演示','stdClear'));break;
+case 'reset':resetDemo();break;
+case 'me':modal('林一的投资记忆','<p>这些偏好决定了 FinMate 怎么解读一份财报，以及何时提醒你。</p>'+pick('单股持仓不超过 '+S.limit+'%','editlimit')+'<div class="memline">关注长期增长与盈利质量。看营收的同时，核对毛利率变化。</div>'+pick('英伟达毛利率低于 '+S.threshold+'% 时提醒','editmargin')+pick('偏好与设置 · 隐私及复盘','stdSettings')+pick('数据源与 MCP 扩展','stdSources')+pick('定时简报与时区','calSet')+pick('管理 QQ、飞书、微信通知','channels')+pick('查看我的组合','portfolio'));break;
 case 'manage':modal('管理跟踪条件',pick('新建模拟行情提醒','addAlert')+tasks.map((t,i)=>pick(t.name,i===0?'editmargin':i===1?'editlimit':'week')).join(''));break;
 case 'week':editPlan(2);break;
 case 'helpPlan':modal('演示下一期数据','<p>左侧选择跟踪计划，用「模拟下一期」查看提醒。你可以修改条件，再推进一次，比较是否达到提醒线。</p><div class="noteLine">关闭网站后不会继续监控，也不会向真实账户发送通知。</div>'+end('演示英伟达提醒','advance'));break;
@@ -327,7 +297,7 @@ case 'copy':{const t=$('.answer h2').textContent+$('.subtitle').textContent+'（
 case 'more':modal('对话选项',pick('查看分析依据','basis')+pick('查看投资记忆','me')+pick('管理跟踪计划','manage')+pick('发送到个人私聊','share'));break;
 }}
 window.addEventListener('click',e=>{
-const button=e.target.closest('[data-go]');if(button)act(button.dataset.go,button);
+const button=e.target.closest('[data-go]');if(button){act(button.dataset.go,button);saveDemo()}
 if(e.target===dlg&&!(e.clientX>=dlg.getBoundingClientRect().left&&e.clientX<=dlg.getBoundingClientRect().right&&e.clientY>=dlg.getBoundingClientRect().top&&e.clientY<=dlg.getBoundingClientRect().bottom))dlg.close()
 })
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.form==='ask')onPrompt(new FormData(e.target).get('msg'))})
@@ -347,7 +317,7 @@ if(hit){const par=hit.closest('.graph'),b=par.getBoundingClientRect(),h=par.quer
 })
 document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))$$('.hint').forEach(h=>h.textContent='')})
 function fitCharts(){
-  $$('.candleBox').forEach(drawCandles);
+  $$('.candleBox').forEach(MarketCharts.mount);
   for(const svg of $$('.graph>svg, .flowGraph>svg, .vol>svg')){
    const vb=svg.viewBox.baseVal,box=svg.getBoundingClientRect();
    if(!box.width||!box.height)continue;
@@ -379,12 +349,17 @@ function fitCharts(){
   }
 }
 function render(){
+ MarketCharts.dispose(); Wealth.dispose();
+ document.documentElement.dataset.theme=S.dark?'dark':'light';
+ document.documentElement.dataset.zen=S.hidden?'yes':'no';
  view=location.hash.slice(1);if(!Object.hasOwn(parts,view)) view='today';
  if(document.body.dataset.view!==view)$('#toast').classList.remove('visible');
  document.body.dataset.view=view;
  document.title=`${parts[view][0]} · FinMate 个人投资助手`;
  $('#root').innerHTML=topnav()+`<main>${({today,ask,research,portfolio,plans,market,channels})[view]()}</main>`;
- fitCharts();refreshOrder();
+ const snapshot=$('.oldSnapshot');
+ if(snapshot)snapshot.ontoggle=()=>{if(!snapshot.isConnected)return;S.expanded=snapshot.open;if(S.expanded){fitCharts();Wealth.mount()}};
+ fitCharts();refreshOrder();Wealth.mount();saveDemo();
  const strip=$('.quotes'),sel=$('.ticker.chosen');if(strip&&sel)strip.scrollLeft=Math.max(0,sel.getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-sel.clientWidth)/2);const pane=$('.chatScroll');if(pane)pane.scrollTop=pane.scrollHeight;
 }
 window.addEventListener('resize',()=>requestAnimationFrame(fitCharts));

@@ -1,0 +1,336 @@
+.fmCalendar {
+  margin-top: 24px;
+  margin-bottom: 28px;
+  scroll-margin-top: 18px;
+}
+.fmCalendar .calTop,
+.fmCalendar .calSub,
+.calBriefBar {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.calTop .title .ic,
+.calSymbol[aria-pressed='true'] {
+  color: var(--pine);
+}
+.calSub {
+  margin: 10px 0 20px;
+  color: var(--gray);
+  font-size: 13px;
+}
+.calBody {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(18px, 4vw, 60px);
+}
+.calDays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.calDays small,
+.calDays button {
+  text-align: center;
+  padding: 8px 0;
+  line-height: 18px;
+  color: var(--gray);
+}
+.calDays button {
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.calDays button:disabled {
+  color: var(--faint);
+  font-weight: 400;
+  cursor: default;
+}
+.calDays button[aria-current='date'] {
+  border-color: var(--mint);
+  color: var(--pine);
+}
+.calDays button:not(:disabled) {
+  background: var(--soft);
+}
+.calDays button:not(:disabled):hover {
+  border-color: var(--pine);
+}
+.calDays button[aria-pressed='true'] {
+  color: #fff;
+  background: #07584c;
+}
+.calDays button span {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.calDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--mint);
+}
+.calDot.k2 {
+  background: var(--orange);
+}
+.calDays button[aria-pressed='true'] .calDot {
+  background: white;
+}
+.calLegend {
+  font-size: 12.5px;
+  color: var(--gray);
+  gap: 7px;
+  margin: 14px 5px 0;
+}
+.calLegend .k2 {
+  margin-left: 10px;
+}
+.calListHead {
+  min-height: 34px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.calList {
+  max-height: 295px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.calItem {
+  width: 100%;
+  text-align: left;
+  padding: 11px 8px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+}
+.calItem:hover {
+  background: var(--paper);
+}
+.calItem time {
+  min-width: 45px;
+  font-variant-numeric: tabular-nums;
+  color: var(--gray);
+}
+.calItem .tickerlogo {
+  width: 32px;
+  height: 32px;
+}
+.calItem .ic {
+  width: 15px;
+  color: var(--faint);
+}
+.calItem small,
+.calBriefBar small,
+.calPreview small,
+.calSettings small {
+  color: var(--gray);
+  line-height: 1.6;
+  font-size: 12.5px;
+}
+.calKind {
+  background: var(--soft);
+  color: var(--pine);
+  font-size: 12px;
+  font-weight: 580;
+  padding: 5px 9px;
+  border-radius: 8px;
+}
+.calKind.k2 {
+  background: var(--sand);
+  color: #a85422;
+}
+[data-theme='dark'] .calKind.k2 {
+  color: var(--orange);
+}
+.calBlank {
+  color: var(--gray);
+  padding: 36px 0;
+  text-align: center;
+}
+.calBriefBar {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.calBriefBar .tile {
+  background: var(--soft);
+  color: var(--pine);
+}
+.calBriefBar small {
+  display: block;
+  margin-top: 2px;
+}
+.calBriefBar .grow {
+  min-width: min(200px, 72%);
+}
+.calSymbol .grow {
+  text-align: left;
+}
+.calPreview pre,
+.calSettings pre {
+  font: 14px/1.65 var(--body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  max-height: 45vh;
+  overflow: auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+  scrollbar-width: thin;
+}
+.calSettings {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.calSettings select,
+.calTimes input {
+  display: block;
+  width: 100%;
+}
+.calSettings [type='checkbox'] {
+  margin: 0;
+  accent-color: var(--pine);
+}
+.calTimes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.calTimes input {
+  margin-top: 6px;
+  font: inherit;
+}
+.calSettingPreview {
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.calSettingPreview .row {
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.calSettingPreview pre {
+  margin-bottom: 0;
+  max-height: 230px;
+}
+.calPreview .row,
+.calPreview .sp,
+.calSettings .row {
+  flex-wrap: wrap;
+}
+.fm-ui .calDetails[disabled] {
+  opacity: 0.52;
+  cursor: default;
+}
+.fm-ui .chatCard p {
+  white-space: pre-line;
+}
+.fm-ui .channelPanel .route {
+  border-bottom-color: var(--line);
+}
+.fm-ui .channelPanel .route .ic,
+.fm-ui .chips button {
+  color: var(--pine);
+}
+.fm-ui .channelPanel .route .toggle {
+  flex-shrink: 0;
+}
+.fm-ui .channelPanel .route span {
+  font-variant-numeric: tabular-nums;
+}
+.fm-ui .compose .chips {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fm-ui .channelGrid .messenger {
+  min-width: 0;
+}
+.fm-ui .calSubTools {
+  padding-top: 14px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fm-ui .calSubTools button {
+  flex: 1;
+  padding-inline: 8px;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .calBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calList {
+    max-height: 260px;
+  }
+  .calItem {
+    padding-inline: 0;
+    gap: 8px;
+  }
+}
+@media (max-width: 600px) {
+  .fmCalendar {
+    margin-top: 14px;
+    padding: 18px;
+  }
+  .calItem small {
+    display: block;
+    font-size: 11.5px;
+  }
+  .calDays {
+    gap: 3px;
+  }
+  .calDays button {
+    padding: 6px 0;
+    font-size: 13px;
+  }
+  .calSub .tabs {
+    width: 100%;
+  }
+  .calSub .tabs button {
+    flex: 1;
+  }
+  .calBriefBar > .row {
+    width: 100%;
+    gap: 6px;
+  }
+  .calBriefBar > .row .sm {
+    flex: 1;
+    padding-inline: 6px;
+  }
+  .calBriefBar small {
+    overflow-wrap: anywhere;
+  }
+  .calPreview pre {
+    font-size: 13px;
+  }
+  .calSettings .sm {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .calItem .ic {
+    display: none;
+  }
+  .calItem .tickerlogo {
+    width: 27px;
+    height: 27px;
+  }
+  .calItem time {
+    min-width: 40px;
+    font-size: 13px;
+  }
+  .calKind {
+    padding-inline: 6px;
+  }
+}

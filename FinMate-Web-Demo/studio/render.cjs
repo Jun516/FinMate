@@ -16,15 +16,21 @@ const ico=key=>{
  return '<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+node.map(([t,attr])=>'<'+t+' '+Object.keys(attr).filter(a=>a!=='key').map(a=>a+'="'+attr[a]+'"').join(' ')+'/>').join('')+'</svg>';
 };
 for(const name of src('icons.txt').trim().split(/\s+/))a[name]=ico(name);
+a.moon=ico('moon');
 a['chart-candlestick']='<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5v3m0 8v4M12 2v3m0 7v4M19 6v4m0 8v4"/><rect x="3" y="8" width="4" height="8" rx=".8"/><rect x="10" y="5" width="4" height="7" rx=".8"/><rect x="17" y="10" width="4" height="8" rx=".8"/></svg>';
 Object.assign(a,JSON.parse(src('source/providers.json')));
-const css=src('styles.css')+'\n'+src('pro.css'),js=['demo.js','market.js','insights.js','channels.js','alerts.js'].map(src).join('\n')+'\nrender();';
+const vendor=(pkg,f)=>src(path.join(repo,'node_modules',pkg,f));
+const css=['styles.css','pro.css',path.join(repo,'src/finmate/theme.css'),'extensions.css','wealth.css','debates.css','calendar.css'].map(src).join('\n');
+const js=['demo.js','market.js','insights.js','channels.js','alerts.js','runtime.js','charting.js','extensions.js','debates.js','calendar.js'].map(src)
+  .concat(require('./wealth-bundle.cjs'),'render(); Schedule.init();').join('\n;\n');
 async function photo(name){return 'url("data:image/webp;base64,'+(await sharp('source/'+name+'.png').webp({quality:94,effort:5}).toBuffer()).toString('base64')+'")'}
 const result=path.resolve('../site/index.html');
-const license=src(path.join(repo,'node_modules/lucide-react/LICENSE'));
+const license=['lucide-react','lightweight-charts','papaparse'].map(pkg=>pkg+'\n'+vendor(pkg,'LICENSE')).join('\n');
+const script=code=>'<script>'+code.replace(/<\/script/gi,'<\\/script')+'</script>';
+const libs=script(vendor('lightweight-charts','dist/lightweight-charts.standalone.production.js'))+script(vendor('papaparse','papaparse.min.js'));
 const pages=['today','ask','research','portfolio','plans','market','channels','compare','review','qq'];
 (async()=>{
-const html='<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#09594b"><title>FinMate · 个人投资助手</title><link rel="icon" href="data:image/svg+xml,'+encodeURIComponent(a.mark.replace('class="mark"','xmlns="http://www.w3.org/2000/svg"'))+'"><!-- '+license+' -->\n<style>:root{--alps:'+await photo('alps')+';--chip:'+await photo('silicon')+'}'+css+'</style></head><body><div id="root"></div><dialog id="popup"></dialog><div id="toast" role="status"></div><script>const symbols='+JSON.stringify(a)+';\n'+js+'\n</script></body></html>';
+const html='<!doctype html><html lang="zh-CN" class="fm-ui"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#09594b"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'"><title>FinMate · 个人投资助手</title><link rel="icon" href="data:image/svg+xml,'+encodeURIComponent(a.mark.replace('class="mark"','xmlns="http://www.w3.org/2000/svg"'))+'"><!-- '+license.replaceAll('-->','-- >')+' -->\n<style>:root{--alps:'+await photo('alps')+';--chip:'+await photo('silicon')+'}'+css+'</style></head><body><div id="root"></div><dialog id="popup" class="fmModal"></dialog><div id="toast" role="status"></div>'+libs+script('const symbols='+JSON.stringify(a)+';\n'+js)+'\n</body></html>';
 write(result,html);
 if(process.argv.includes('pack'))return;
 const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-background-networking','--disable-sync','--disable-extensions','--no-first-run']});

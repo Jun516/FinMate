@@ -1,0 +1,118 @@
+/* Shared controls and responsive overrides for the offline workstation. */
+.fm-ui .headin {width:min(94%,1510px)}
+.fm-ui .nav {gap:clamp(14px,2vw,36px)}
+.fm-ui .headin .actions {gap:5px}
+.fm-ui .headin .actions .demo {margin-right:6px}
+.fm-ui .headin .actions .person {margin-left:4px;gap:2px}
+.fm-ui .headin .actions .person svg:not(.avatar){display:none}
+.fm-ui .headin .fmZen[aria-pressed=true]{background:var(--soft);color:var(--pine)}
+.fm-ui .endmark {flex-wrap:wrap;padding:0 14px;line-height:1.6;text-align:center}
+.tvFoot,.tvCredit {color:var(--gray);font-size:11px}
+.tvFoot:hover,.tvCredit a:hover {text-decoration:underline}
+.tvCredit {display:block;text-align:right;margin-top:8px}
+.demoShortcuts {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px auto}
+.demoShortcuts button {padding:20px 18px;justify-content:flex-start;text-align:left;gap:12px;min-height:90px}
+.demoShortcuts button:hover,.demoShortcuts button:focus-visible {border-color:var(--mint)}
+.demoShortcuts small {display:block;color:var(--gray);margin-top:5px;font-size:13px}
+.demoShortcuts .ic:last-child {margin-left:auto;color:var(--mint)}
+.demoShortcuts .tile .ic:last-child {margin:auto}
+.demoShortcuts b {font-size:16px}
+.demoShortcuts button:nth-child(2) .tile {background:var(--sand);color:var(--orange)}
+.demoShortcuts button:nth-child(2) .ic {color:var(--orange)}
+.sourceRow,.sourceOutput,.researchLaunch {border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;display:grid;gap:12px}
+.sourceRow small,.sourceRow .neg{color:var(--gray)}
+.sourceRow .neg:hover{color:var(--red)}
+.sourceTools,.planLinks,.askResearch,.marketResearch,.kRange,.researchLaunch,.researchLaunch>.row {display:flex;gap:9px;flex-wrap:wrap}
+.sourceTools button,.askResearch .subbtn {height:34px;font-size:13px;padding:0 11px}
+.sourceOutput {display:block;overflow:auto;max-height:260px;background:var(--paper);color:var(--pine);font:13px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.extTitle,.planLinks,.askResearch {margin-top:18px}
+.pastAlerts {padding:14px 0;line-height:1.7;color:var(--gray);font-size:13px}
+.pastAlerts summary {cursor:pointer;color:var(--pine);font-weight:600}
+.askResearch .tabs {margin-left:auto}
+.askResearch .tabs button {min-height:32px;padding:0 10px}
+@media(max-width:740px){.askResearch .tabs{margin-left:0}.threadtop h1{overflow-wrap:anywhere}}
+.mcpFilter {display:grid;font-size:14px;gap:8px;margin:12px 0}
+#popup input#mcpFilter {font:13px/1.6 Consolas,monospace;text-align:left;width:100%;padding:9px 11px}
+.researchLaunch {align-items:center;justify-content:space-between;margin:0 auto 18px;padding:20px 26px}
+.researchLaunch .row {align-items:center}
+.researchLaunch small {display:block;margin-top:3px}
+.researchLaunch select {height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.researchHero {margin-top:20px}
+.oldSnapshot {margin-top:26px}
+.oldSnapshot summary {cursor:pointer;font-weight:620;font-size:16px;line-height:1.8;color:var(--pine)}
+.oldSnapshot[open] summary {margin-bottom:15px}
+.kRange,.marketResearch {margin-top:12px}
+.kRange {padding-top:12px;border-top:1px solid var(--line)}
+.kRange .tabs button {padding:0 10px;min-width:39px}
+.kRange .push {white-space:nowrap}
+.fm-ui .ktools {gap:10px;margin-top:10px;flex-wrap:wrap}
+.kpanel .ohlc {min-height:48px;align-content:center}
+.kplot, #wdChart, #snapshotChart {isolation:isolate;min-width:0}
+.balances > .block, .dash > .block {min-width:0}
+@media(max-width:740px){.fm-ui .head{z-index:10}}
+.kplot .tv-lightweight-charts a {display:block}
+.kplot .tv-lightweight-charts svg {width:auto;height:auto}
+.zenBlank {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;line-height:1.6;color:var(--gray);text-align:center}
+.zenBlank>.ic {width:30px;height:30px;color:var(--mint)}
+.fm-ui[data-theme=dark] body {background:var(--paper);color:var(--ink)}
+.fm-ui[data-theme=dark] .heroBand {background-image:linear-gradient(90deg,#122f27 0%,#163c30e8 32%,#12392a66 74%),var(--alps);background-size:cover;background-position:center}
+.fm-ui[data-theme=dark] .researchHero {background-image:linear-gradient(90deg,#132d27 0%,#142d27d9 53%,#122c2777 84%),var(--chip);background-size:cover}
+.fm-ui[data-theme=dark] :is(.researchHero p,.researchHero .rubric,.issue,.timeline .eventline p,.kpanel .ohlc,.message,.smallnote,.topicFacts p,.channelPanel .route,.roomPick,.chatHead,.ticker small,.marketResearch .plain,.planTitle,.planlayout .tasks p,.pageLine .crumb,.portRow,.legend,.update .desc,.thread .reply input,.alertList button,.answerGrid .def span,.fieldK,.bookRow,.answer .subtitle,.byline,.threadtools .plain,.paperPositions,.sourceRow small){color:var(--gray)}
+.fm-ui[data-theme=dark] :is(.researchHero strong,.researchHero .issue,.pageLine h1,.update h3,.researchwrap .title,.portRow .assetName,.planlayout h3,.timeline h3,.measureValue b,.task h3,.ticker b,.fieldK input,.thread h1,.thread h2,.ruleText,.accountVals b.num:not(.pos,.neg),.ticket b,.roomPick b,.thread .subtitle strong,.thread .bodyText,.mixLine b) {color:var(--ink)}
+.fm-ui[data-theme=dark] :is(.ticker,.task,.ticket,.portTbl,.channelPanel,.alertList,.mix,.simPos,.portRow,.quickLots button,.compose,.chatHead,.dividerMsg,.measures .measure,.ticker:not(.chosen),.paperPositions,.side0,.side1,.insight,.padfoot,.talkBox,.chatScroll input,.connectSplash,.channelGrid .messenger,.timeline,.dialogHead) {background:var(--panel);border-color:var(--line)}
+.fm-ui[data-theme=dark] :is(.portLabel,.fact,.chip,.qtag,.balanceP,.ktools .maKey.off,.actions2 .linebtn,.shortcuts button,.chips button,.riskout,.plotWrap,.sourceOutput,dialog .def,.demoShortcuts .tile) {background:var(--soft);color:var(--ink);border-color:var(--line)}
+.fm-ui[data-theme=dark] :is(.graph,.flowGraph) text:not([fill=white]){fill:var(--gray)}
+.fm-ui[data-theme=dark] :is(.graph,.flowGraph) path[stroke-dasharray]{stroke:var(--line)}
+.fm-ui[data-theme=dark] .ticker.chosen {background:var(--soft);border-color:var(--mint)}
+.fm-ui[data-theme=dark] .ticket input:disabled {color:var(--gray)}
+.fm-ui[data-theme=dark] :is(.update,.grid,.ruleText,.bookRow,.alertList,.memline,.choice){border-color:var(--line)}
+@media(max-width:1120px){
+ .demoShortcuts{gap:10px}.demoShortcuts button{padding:12px;gap:9px}.demoShortcuts button>.ic{display:none}
+ .fm-ui .headin .actions{gap:2px}.fm-ui .headin .actions .icon{width:30px}
+ .demoShortcuts .tile {width:35px;height:35px}
+ .demoShortcuts small{font-size:12px}
+}
+@media(min-width:741px) and (max-width:990px){
+ .fm-ui .headin{gap:8px}.fm-ui .nav{gap:1.8vw}
+ .fm-ui .navFull{display:none}.fm-ui .navMini{display:inline}
+}
+@media(max-width:930px) {
+ .demoShortcuts {grid-template-columns:1fr 1fr}
+ .demoShortcuts button{min-height:70px}
+}
+@media(max-width:740px) {
+ .fm-ui .nav{gap:0}
+ .fm-ui .headin {width:93%}
+ .fm-ui .headin .actions .icon{width:29px}
+ .fm-ui .headin .actions .icon .ic{width:18px;height:18px}
+ .fm-ui .headin .actions .person{margin:0 0 0 4px}
+ .demoShortcuts {margin:14px auto;gap:9px}
+ .demoShortcuts b{font-size:14px}
+ .demoShortcuts small{font-size:11px;line-height:1.5}
+ .pills{gap:6px}
+ .todayContent .pills button{font-size:12px;padding:6px 9px}
+ .todayContent .pills button .ic{display:none}
+ .researchLaunch {padding:14px;gap:13px;margin-bottom:12px}
+ .researchLaunch>.row:last-child{width:100%;gap:6px}
+ .researchLaunch select{width:100%;font-size:14px}
+ .researchLaunch .sm{font-size:13px;flex:1;height:36px}
+ .kRange{gap:8px}.kRange .push{display:none}
+ .kRange .tabs button{padding:0 7px;min-width:26px;font-size:12px;height:26px}
+ .marketResearch .plain{font-size:12px}
+ .sourceTools button {font-size:12px}
+ .sourceRow {padding:12px}
+ .askResearch {gap:5px}.askResearch .sm{font-size:12px;padding:0 6px}
+ .compactK .ohlc {gap:2px 5px;font-size:10px}
+ .tvCredit{font-size:10px}
+ .fm-ui .endmark {font-size:11px;gap:5px}
+}
+@media(max-width:500px) {
+ .demoShortcuts button{padding:10px;align-items:flex-start}
+ .demoShortcuts .tile{width:22px;height:22px;background:transparent!important}
+ .demoShortcuts .tile .ic{width:17px;height:17px}
+ .demoShortcuts small{font-size:10.5px}
+ .todayContent .pills button:last-child{display:none}
+ .kRange .tabs button{padding:0 6px;min-width:23px}
+ .marketResearch .row{gap:8px}
+}
+@media(max-width:365px){.demoShortcuts .tile,.fm-ui .headin .actions .notification{display:none}.kRange .tabs button{padding:0 4px}}

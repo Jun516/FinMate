@@ -6,23 +6,40 @@ const sign = (s: string) => createHmac('sha256', key).update(s).digest('hex');
 const equal = (s: string, b: string) =>
   /^[a-f0-9]{64}$/.test(s) && timingSafeEqual(Buffer.from(s), Buffer.from(b));
 let port = 0;
+const registrationWindow = 30_000;
+const seen = new Map<string, number>();
 export const unifiedLaunch = /^[a-f0-9]{64}$/.test(key);
 export const online = () => !!port;
 export async function registerEngine(c: Context) {
   const data = await c.req.text();
   if (
-    key.length !== 64 ||
+    !unifiedLaunch ||
     !equal(c.req.header('x-finmate') || '', sign('engine:' + data))
   )
     return c.text('', 403);
-  const req = JSON.parse(data);
+  let req;
+  try {
+    req = JSON.parse(data);
+  } catch {
+    return c.text('', 403);
+  }
+  const now = Date.now();
   if (
-    !Number.isInteger(req.port) ||
+    !Number.isInteger(req?.port) ||
     req.port < 1 ||
     req.port > 65535 ||
-    Math.abs(Date.now() - req.ts) > 30000
+    !Number.isSafeInteger(req.ts) ||
+    Math.abs(now - req.ts) > registrationWindow ||
+    typeof req.nonce !== 'string' ||
+    !/^[a-zA-Z0-9_-]{1,128}$/.test(req.nonce)
   )
     return c.text('', 403);
+  // A client clock 30 s ahead can produce a valid request for another 60 s.
+  for (const [nonce, expiry] of seen) {
+    if (expiry < now) seen.delete(nonce);
+  }
+  if (seen.has(req.nonce)) return c.text('', 403);
+  seen.set(req.nonce, now + 2 * registrationWindow);
   port = req.port;
   return c.text(sign('ready:' + data));
 }

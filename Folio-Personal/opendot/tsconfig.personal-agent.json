@@ -6,6 +6,7 @@
     "incremental": false
   },
   "include": [
+    "tests/finmate-*.test.ts",
     "tests/cloud-device-store.test.ts",
     "tests/cloud-device-protocol.test.ts",
     "tests/schema-v84-cloud-devices.test.ts",

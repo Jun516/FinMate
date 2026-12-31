@@ -345,18 +345,19 @@ export function replayAlert(owner: string, input: Row) {
       version: z.number().int(),
     })
     .parse(input);
+  const sym = symbolOf(symbol);
   const b = load(owner, 'replay');
-  if (
-    !b.timeline ||
-    !b.series?.[symbolOf(symbol)] ||
-    !b.marks[symbol] ||
-    b.version !== version
-  )
+  if (!b.timeline || !b.series?.[sym] || !b.marks[sym] || b.version !== version)
     throw Error('回放进度已变化，请刷新');
   if (threshold && b.index === b.timeline.length - 1) throw Error('回放已结束');
-  b.alerts = (b.alerts || []).filter((x) => x.hitAt || x.symbol !== symbol);
+  b.alerts = (b.alerts || []).filter((x) => x.hitAt || x.symbol !== sym);
   if (threshold)
-    b.alerts.unshift({ id: randomUUID(), symbol, threshold, at: stamp(b) });
+    b.alerts.unshift({
+      id: randomUUID(),
+      symbol: sym,
+      threshold,
+      at: stamp(b),
+    });
   save(owner, b, 'replay');
   return true;
 }

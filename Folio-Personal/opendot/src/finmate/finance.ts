@@ -22,19 +22,28 @@ export function symbolOf(raw: unknown) {
     throw Error('请输入包含市场后缀的证券代码，如 AAPL.US');
   return v;
 }
+// Only infer a US listing from a bare word when the ticker is known.
+const knownUS = new Set([
+  ...Object.values(aliases).filter((s) => s.endsWith('.US')),
+  'AMD.US',
+  'GOOG.US',
+  'META.US',
+  'SPY.US',
+]);
 export function symbolsIn(text: string) {
   const codes: string[] = [];
   for (const [name, s] of Object.entries(aliases))
     if (text.includes(name)) codes.push(s);
-  for (const m of text.matchAll(
-    /\b([A-Za-z]{1,9}\.(?:HK|US|SH|SZ|SG|JP)|\d{4,6}\.(?:HK|SH|SZ|SG|JP)|[A-Za-z]{2,8})\b/gi,
+  for (const [token] of text.matchAll(
+    /(?<![\w.$@])\$?(?:[A-Z0-9][A-Z0-9_-]{0,18}\.(?:US|HK|SH|SZ)|[A-Z]{1,10})(?!\w|\.[A-Z0-9])/gi,
   )) {
+    const code = token.replace(/^\$/, '').toUpperCase();
     if (
-      !/^(AI|ETF|IM|FM|QQ|MACD|MA|KLINE|USD|CNY|HKD|EPS|PE|PB|ROE|AND|VS|BUY|SELL|THE|WHAT|IS|FOR|MY|OR|IN|OF)$/i.test(
-        m[1],
-      )
+      token.startsWith('$') ||
+      code.includes('.') ||
+      knownUS.has(code + '.US')
     )
-      codes.push(symbolOf(m[1]));
+      codes.push(symbolOf(code));
   }
   return [...new Set(codes)].slice(0, 5);
 }
